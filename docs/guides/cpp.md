@@ -15,6 +15,45 @@ Include the headers you need, for example `Components/VWVConsumerComponent.h` fo
 !!! note "Server only"
     Functions that change the grid have an effect only on the server (or in a standalone game). On a client they log a warning and do nothing. `HasGridAuthority()` on a node tells you where you are. Read-only functions work everywhere.
 
+## The two runtime modules
+
+| Module | Add it for | Headers |
+|---|---|---|
+| `Voltweave` | The grid: nodes, the grid subsystem, the Blueprint library, the cable Actor, the solver | `VWVGridSubsystem.h`, `VWVBlueprintLibrary.h`, `Components/VWV*Component.h`, `VWVCableActor.h` |
+| `VoltweaveGameplay` | Runtime wiring, devices, fuel, faults, signals, environment, save | the table below |
+
+Both are listed in the `Build.cs` above. The generated [core](../api/reference-core.md) and [gameplay](../api/reference-gameplay.md) references list every class with its properties, functions and events.
+
+### Headers of the gameplay module
+
+| Header | Contains | Described on |
+|---|---|---|
+| `VWVSocketComponent.h`, `VWVWireActor.h`, `VWVWireStyle.h`, `VWVWireRules.h`, `VWVWiringComponent.h`, `VWVWiringSubsystem.h`, `VWVWireInventory.h` | Sockets, wires, styles, the wiring component and the wire inventory interface | [Runtime cable system](../systems/runtime-cables.md) |
+| `VWVInteraction.h` | The interactable and interactor components, the interaction kinds | [Faults and repair](../systems/faults-repair.md#interactables) |
+| `VWVBuilderComponent.h` | The builder | [Runtime building](../systems/building.md) |
+| `VWVFuelTankComponent.h`, `VWVFaultComponent.h` | Fuel and faults | [Fuel](../systems/fuel.md), [Faults and repair](../systems/faults-repair.md) |
+| `VWVAutomation.h` | Timer, threshold sensor, logic gate | [Automation](../systems/automation.md) |
+| `VWVEnvironmentSource.h` | The environment source and provider interface | [Renewable energy](../systems/renewables.md) |
+| `VWVPanelComponent.h`, `VWVSnapshot.h` | Panels and the grid snapshot | [Distribution and protection](../systems/distribution-protection.md#panels-and-the-network-snapshot) |
+| `VWVPersistence.h` | The save subsystem and save data | [Save and load](../systems/save-load.md) |
+| `VWVDevices.h` | The 13 devices and their bases | [Included devices](../content/devices.md) |
+| `VWVGameplayTypes.h` | Shared enumerations and structures | [Types](../api/types.md) |
+
+### Complete examples of the gameplay layer
+
+Each of these is a compiled class that you can copy.
+
+| Example | Page |
+|---|---|
+| A player controller with wiring, interacting and building | [Runtime cable system](../systems/runtime-cables.md#c) |
+| A wire inventory on the player state | [Limiting cable with an inventory](../systems/runtime-cables.md#limiting-cable-with-an-inventory) |
+| Connecting and cutting sockets from server code | [Building wires from server code](../systems/runtime-cables.md#building-wires-from-server-code) |
+| A generator with battery, fuel and a sensor | [Automation and logic](../systems/automation.md#example-a-generator-that-starts-when-the-battery-is-low) |
+| A weather provider on the game state | [Renewable energy](../systems/renewables.md#using-your-own-day-and-weather) |
+| A wall screen that shows the network | [Distribution and protection](../systems/distribution-protection.md#panels-and-the-network-snapshot) |
+| Quick save and load | [Save and load](../systems/save-load.md#c) |
+| A complete custom device | [Custom device creation](../customization/custom-devices.md#in-c) |
+
 ## A node on your own Actor
 
 An Actor class with a power consumer, reacting to its state. The event handler runs on the server and on clients, so it is the right place for visuals.
@@ -87,4 +126,4 @@ The allocation algorithm and the thermal protection model are plain C++ without 
 
 ## How the examples are verified
 
-The code blocks above are included from the `snippets` folder of the documentation repository. The script `tools/verify_snippets.ps1` copies them into a UE 5.8 project that contains the plugin and builds it, so a changed or removed API breaks the verification instead of the reader. The examples on this page were verified against Voltweave 0.2.0-rc.3. They show compilation against the real API; they are not full game code (the door has no mesh asset assigned, for example). The examples use `MYGAME_API` as the export macro: use your own module's macro.
+The code blocks above are included from the `snippets` folder of the documentation repository. The script `tools/verify_snippets.ps1` copies them into a UE 5.8 project that contains the plugin and builds it, so a changed or removed API breaks the verification instead of the reader. The examples on this page and in the system pages were verified against Voltweave 2.0.0. They show compilation against the real API; they are not full game code (the door has no mesh asset assigned, for example). The examples use `MYGAME_API` as the export macro: use your own module's macro.

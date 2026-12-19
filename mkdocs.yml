@@ -18,28 +18,31 @@ validation:
 theme:
   name: material
   language: en
+  font: false
   logo: assets/icon.png
   favicon: assets/icon.png
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: indigo
-      accent: amber
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
   features:
     - navigation.sections
     - navigation.top
     - navigation.footer
     - navigation.indexes
+    - navigation.tabs
+    - navigation.tabs.sticky
     - search.suggest
     - search.highlight
     - content.code.copy
@@ -78,18 +81,48 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Getting started:
+      - Introduction and features: introduction.md
       - Installation: getting-started/installation.md
+      - Quick start: getting-started/quick-start.md
       - Your first power network: getting-started/first-network.md
+      - Tutorials:
+          - Overview: tutorials/index.md
+          - "1. A generator and a lamp": tutorials/generator-and-lamp.md
+          - "2. A switch and a breaker": tutorials/switch-and-breaker.md
+          - "3. Players pull cables": tutorials/player-wiring.md
+          - "4. A battery and automation": tutorials/battery-automation.md
+          - "5. Solar power and the weather": tutorials/solar-weather.md
+          - "6. Checking multiplayer": tutorials/multiplayer-check.md
   - Concepts:
+      - Core concepts: concepts/core-concepts.md
+      - Power grid architecture: concepts/architecture.md
       - How the grid works: concepts/how-it-works.md
       - Sharing power: concepts/sharing-power.md
       - Protection devices: concepts/protection.md
       - Time, updates and authority: concepts/time-and-authority.md
-      - Limitations: concepts/limitations.md
-  - Guides:
-      - Blueprints: guides/blueprint.md
-      - C++: guides/cpp.md
-      - Wiring: guides/wiring.md
+      - Grid limitations: concepts/limitations.md
+  - Systems:
+      - Runtime cable system: systems/runtime-cables.md
+      - Power generation: systems/generation.md
+      - Fuel system: systems/fuel.md
+      - Battery and energy storage: systems/storage.md
+      - Renewable energy: systems/renewables.md
+      - Distribution and protection: systems/distribution-protection.md
+      - Faults and repair: systems/faults-repair.md
+      - Runtime building: systems/building.md
+      - Automation and logic: systems/automation.md
+      - Save and load: systems/save-load.md
+  - Integration:
+      - Multiplayer and replication: multiplayer.md
+      - Blueprint integration: integration/blueprint.md
+      - Blueprint basics (core nodes): guides/blueprint.md
+      - C++ integration: guides/cpp.md
+      - Editor wiring (core cables): guides/wiring.md
+  - Content:
+      - Included devices: content/devices.md
+      - Included meshes and materials: content/meshes-materials.md
+      - Custom device creation: customization/custom-devices.md
+      - Custom meshes, anchors and orientation: customization/custom-meshes.md
   - Components:
       - Overview: components/index.md
       - Junction: components/junction.md
@@ -109,7 +142,6 @@ nav:
       - A fuse box: scenarios/fuse-box.md
       - Priorities and brownouts: scenarios/priorities-and-brownouts.md
       - Redundancy: scenarios/redundancy.md
-  - Multiplayer: multiplayer.md
   - API reference:
       - Overview: api/index.md
       - Blueprint function library: api/blueprint-library.md
@@ -118,9 +150,18 @@ nav:
       - Types: api/types.md
       - Console commands: api/console.md
       - Complete reference: api/reference.md
-  - The demo hall: demo.md
-  - Troubleshooting: troubleshooting.md
-  - FAQ: faq.md
-  - Release notes: release-notes.md
-  - Support: support.md
-  - Legal: legal.md
+      - Core reference: api/reference-core.md
+      - Gameplay reference: api/reference-gameplay.md
+  - Demo:
+      - Playable demo guide: demo.md
+      - The six-bay demo hall: demo-hall.md
+  - Help:
+      - Performance and optimization: performance.md
+      - Troubleshooting: troubleshooting.md
+      - Known limitations: known-limitations.md
+      - FAQ: faq.md
+      - Migration from 0.2.0 to 2.0.0: migration.md
+      - Changelog: release-notes.md
+      - Get Voltweave: resources.md
+      - Support: support.md
+      - Legal: legal.md

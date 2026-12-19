@@ -27,7 +27,9 @@ try {
         $count++
     }
     Write-Host "Compiling $count example files..."
-    $output = & powershell -NoProfile -ExecutionPolicy Bypass -File $build -Engine $Engine 2>&1
+    # Only the module that hosts the examples is compiled (the Voltweave modules it depends on are built as needed).
+    $proj = Join-Path $ProductRepo "FPSClaudeDeneme.uproject"
+    $output = & "$Engine\Engine\Build\BatchFiles\Build.bat" FPSClaudeDenemeEditor Win64 Development "-Project=$proj" -WaitMutex -Module=VoltweaveTests 2>&1 | Out-String -Width 250 -Stream
     $output | Select-Object -Last 6 | ForEach-Object { Write-Host $_ }
     $ok = ($output | Select-String -Pattern "Result: Succeeded" -Quiet)
     $warnings = @($output | Select-String -Pattern "warning C\d+" | Where-Object { $_.Line -match "DocSnippets" })

@@ -3,16 +3,16 @@
 ## Setup
 
 **Do I need C++ or Visual Studio?**
-You do not write any C++; everything is available from Blueprints and the Details panel. Whether you need a compiler depends on what you do:
+You do not have to write C++; everything is available from Blueprints and the Details panel. Whether you need a compiler depends on what you do:
 
 * *Using Voltweave in the editor and Play In Editor:* if your copy contains compiled Editor binaries, no compiler is needed. If Unreal asks to rebuild the plugin modules when opening the project (this is what happens with the source package), you need Visual Studio 2022 with the *Game development with C++* workload once.
 * *Packaging a game:* in our tests a Blueprint-only project could not load Voltweave in the packaged game ("module could not be found"), and the same project converted to a C++ project could. Plan on a C++ project (add any C++ class with *Tools > New C++ Class*) and a C++ toolchain. We are still confirming whether a copy installed through the Fab launcher behaves differently.
 
 **Which platforms and engine versions are supported?**
-Windows 64-bit and Unreal Engine 5.8 only. The code is plain C++ without platform specific parts, but other platforms and engine versions are neither built nor tested.
+Windows 64-bit and Unreal Engine 5.8 only (tested with 5.8.3). The code is plain C++ without platform specific parts, but other platforms and engine versions are neither built nor tested.
 
 **Does it need Enhanced Input or change my input settings?**
-No. Only the optional demo plugin uses Enhanced Input, and it creates its own mapping in code without touching your project's input settings.
+No. The plugin has no input of its own. The demos create their own mapping in code without touching your project's input settings, and the tutorials show how to call the wiring and interaction functions from your own input.
 
 ## Using it
 
@@ -35,7 +35,7 @@ No. It is a power budget model designed for games; see [How the grid works](conc
 Yes. A node may have any number of wires; use junctions as distribution points.
 
 **Can wires be cut or created while playing?**
-Yes, on the server: **Connect To**, **Disconnect From**, **Set Node Enabled**. See [Wiring](guides/wiring.md).
+Yes. Your code can do it on the server: **Connect To**, **Disconnect From**, **Set Node Enabled**, see [Wiring](guides/wiring.md). Players can pull and plug cables themselves with the wiring component, see [Runtime cable system](systems/runtime-cables.md).
 
 **What happens when I mis-wire something?**
 Run **Build > Check Map**. At runtime invalid numbers are treated as zero instead of breaking the grid, and calls from clients log a rate-limited warning. See [Troubleshooting](troubleshooting.md).
@@ -52,7 +52,25 @@ In a development benchmark, a network of 2001 nodes with 40 breakers was evaluat
 Nodes register when they begin play and unregister when they end. Wires to nodes that are not loaded are created when both ends exist (cables retry when an end registers). Networks that span streaming cells were not stress tested.
 
 **Does it save and load?**
-There is no built-in save integration in this version. Node state is stored in plain properties on the components (switch positions, battery charge, fuse state and so on), so your own save system can store and restore it.
+Yes, since 2.0. The save subsystem saves and restores the electrical state of a world, including player-built wires and placed devices, to a save slot or into your own save game. See [Save and load](systems/save-load.md). The Blueprint node is **Get VWVSave Subsystem**. It does not save the health of fault components or the state of signals, which you can store yourself.
 
 **Is it multiplayer ready?**
-Yes: the grid is server authoritative and the state is replicated. See [Multiplayer](multiplayer.md).
+Yes: the grid is server authoritative and the state is replicated, including player wiring, building and interaction. It was verified with automated dedicated-server scenarios; no manual two-person session was played. See [Multiplayer](multiplayer.md) and [Known limitations](known-limitations.md).
+
+**Can players pull cables?**
+Yes. Add a Voltweave Wiring component to the PlayerController and sockets to your devices. [Tutorial 3](tutorials/player-wiring.md) builds it.
+
+**Can players build things?**
+Yes, with the Voltweave Builder component and an allow list of Actor classes. See [Runtime building](systems/building.md).
+
+**Do I have to use the included devices and meshes?**
+No. The 13 devices are normal Actors built from public components, and the art is plain static meshes. Use them, replace them or build your own, see [Custom device creation](customization/custom-devices.md).
+
+**What is not supported?**
+See [Known limitations](known-limitations.md). The main points: Windows 64-bit and Unreal Engine 5.8 only, a C++ project is required for packaging, and cable capacity (amperage) is not simulated.
+
+**Is there a demo?**
+Yes. The [Playable demo guide](demo.md) describes the Showcase; the download links are listed on [Get Voltweave](resources.md) when the files are hosted.
+
+**Where do I find the Fab page?**
+[Get Voltweave](resources.md) lists the areas of the listing, the trailer and the demo. Links are added when the pages exist.

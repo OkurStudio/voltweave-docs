@@ -1,43 +1,99 @@
-# The demo hall
+# Playable demo guide
 
-**Voltweave Demo** is a separate, optional plugin with a playable level. It is not needed to use Voltweave and can be removed at any time. Voltweave itself never depends on it.
+The **Voltweave Showcase** is a small first-person game built only from the public Voltweave API. You wake up in an abandoned industrial facility, the power is out, and you bring it back by pulling cables yourself. It is the quickest way to see what the plugin does, and its code is a reference for your own game.
 
-## Open it
+![The hall, offline](assets/img/demo/p01_hall_offline.jpg)
 
-1. Install the demo plugin next to Voltweave (see [Installation](getting-started/installation.md#the-optional-demo-plugin)).
-2. Enable **Show Plugin Content** in the Content Browser.
-3. Open `Voltweave Demo Content/Maps/L_VWV_Demo` and press **Play**.
+!!! info "Where to get it"
+    The demo is delivered in two forms: a packaged Windows build you can play at once, and a UE 5.8 project you can open and read. The download links are added to [Get Voltweave](resources.md) when the files are hosted. Until then this page describes the content only.
+
+## Two ways to run it
+
+| Form | What it is | Needs |
+|---|---|---|
+| **Packaged build** (`VoltweaveShowcase_2.0.0_Win64.zip`, about 378 MB) | A ready game. Unzip and start the executable. | Windows 64-bit |
+| **Demo project** (`VoltweaveShowcaseDemo_2.0.0_UE5.8_Project.zip`, about 18 MB) | A UE 5.8 project that includes the Voltweave plugin and the showcase module. Open it in the editor and read or change everything. | Unreal Engine 5.8, and a C++ toolchain, because the plugin and the showcase compile once on first open |
+
+The packaged build is not code signed, so Windows SmartScreen may warn you the first time. Check the file source before you run it.
 
 ## Controls
 
 | Key | Action |
 |---|---|
-| `W` `A` `S` `D` | Move |
-| Mouse | Look |
-| `Space` | Jump |
-| `E` or left mouse button | Interact with the object you are looking at (within about 3.5 m) |
-| `R` | Restart the level |
-| `Esc` | Leave a packaged demo (in the editor, `Esc` ends Play In Editor) |
+| `W` `A` `S` `D`, mouse, `Space`, `Shift` | Move, look, jump, sprint |
+| Left mouse button | Take a cable from a socket, add a bend while carrying, plug in at a socket |
+| Right mouse button | Undo the last bend, drop the cable, or remove a cable you look at |
+| `E` | Use the device you look at: start or stop, switch, refuel, repair, reset a breaker |
+| `B` | Build mode. Mouse wheel or `Q` choose a device, `R` rotates, left mouse button places, right mouse button removes |
+| `H` | Help overlay |
+| `F5` / `F9` | Save / load the facility |
 
-Look at an object to read its live state. The HUD in the top left lists the networks of the level (shown on the server and in standalone games only).
+## The ten objectives
 
-The level uses only Voltweave's own Blueprints, engine basic shapes and one material. It has no sound, and your project's input settings are not changed.
+The HUD lists them and shows a hint for the active one.
 
-## The six bays
-
-| Bay | What it shows | Try this |
+| # | Objective | You learn |
 |---|---|---|
-| 1 Power basics | Source, junction, consumers, cables | Switch a lamp off: the generator output drops. Stop the generator: everything goes dark. |
-| 2 Switches | Switches cut everything behind them | Open the machine switch; open the main switch. |
-| 3 Overload protection | A breaker and a fuse | Switch on the third machine: the breaker heats up (LED amber) and trips (red). Reset it after turning something off. On the right, switch on both machines behind the fuse: it blows; replace it. |
-| 4 Priorities and brownout | 600 W requested, 500 W available | The critical lamp and the machine are served; the two low priority lamps dim and flicker. Start the standby generator to fix it. See [Priorities and brownouts](scenarios/priorities-and-brownouts.md). |
-| 5 Battery and blackout | A battery takes over | Stop the generator: the battery powers the lamps, drains and finally a blackout occurs. Start it again to recharge. |
-| 6 Redundancy | Two generators, two paths | Stop one generator: the important machine keeps running, the other is shed. Open a switch to isolate a generator. See [Redundancy](scenarios/redundancy.md). |
+| 1 | Refuel the generator | Interaction, the [fuel tank](systems/fuel.md) |
+| 2 | Start the generator | A source that must be started |
+| 3 | Run a cable to the breaker cabinet | [Carrying a cable](systems/runtime-cables.md), bends, plugging in |
+| 4 | Feed the distribution box in the hall | Several cables in a chain |
+| 5 | Light the hall: plug two lamps into the box | Four outlets, consumers |
+| 6 | Power the fan and the sliding door | Power-dependent devices, a door that opens while powered |
+| 7 | Overload! Reset the main breaker | [Protection](systems/distribution-protection.md) |
+| 8 | Build a battery rack and wire it in | [Runtime building](systems/building.md), [storage](systems/storage.md) |
+| 9 | Repair the damaged distribution box | [Faults and repair](systems/faults-repair.md) |
+| 10 | Hold the line: keep every lamp on | Combine everything |
 
-Each bay has a board on the wall that explains what to try.
+<div class="vwv-gallery" markdown>
 
-## Using the demo pieces in your own project
+![Take a cable](assets/img/demo/p03_carry_first_person.jpg)
+![Plug it into the cabinet](assets/img/demo/p04_plug_in_cabinet.jpg)
+![The hall wakes up](assets/img/demo/p06_hall_awake.jpg)
+![Overload](assets/img/demo/p07_overload.jpg)
+![Build a battery rack](assets/img/demo/p15_build_mode_hud.jpg)
+![Repair the damaged box](assets/img/demo/p09h_fault_box_hud.jpg)
 
-* Copy the `BP_VWV_*` Actors from `Voltweave Content/Blueprints` into your own levels, or use them as templates.
-* The **Voltweave State Feedback** component of each Actor shows how to make visuals follow the grid without scripting.
-* To play the demo in multiplayer, start a listen server or a dedicated server on the demo map; clients interact through a server call on their pawn (see [Multiplayer](multiplayer.md)).
+</div>
+
+## How it is built
+
+The demo is deliberately thin. Everything a player does goes through components you can use yourself:
+
+| Feature of the demo | Component or class |
+|---|---|
+| Carrying, bending and plugging cables | `UVWVWiringComponent` on the player controller |
+| Using devices (`E`) | `UVWVInteractorComponent` and the devices' interactables |
+| Build mode (`B`) | `UVWVBuilderComponent` |
+| Fuel, damage, repair | `UVWVFuelTankComponent`, `UVWVFaultComponent` |
+| HUD and the console screens | `UVWVSnapshotSubsystem`, `UVWVPanelComponent` |
+| `F5` and `F9` | `UVWVSaveSubsystem` |
+| The 13 devices | The [included devices](content/devices.md) |
+
+The scenario logic (objectives, the overload and the damage events) is in the showcase module of the demo project. The input mapping is created in code, so the demo does not change the input settings of a project that uses it.
+
+## Multiplayer
+
+Start the map as a listen server or against a dedicated server and join with two or more clients. Every wiring request is checked by the server. Two players can pull cables at the same time; the server reserves the sockets and the second player gets a message when a socket is taken. The multiplayer behaviour was verified with automated scenarios (a dedicated server, two clients and a late joiner); see [Multiplayer and replication](multiplayer.md).
+
+## Performance
+
+On the machine used for the release checks (Intel i5-14600K, 1080p) the packaged build ran at about 75 frames per second. See [Performance and optimization](performance.md) for what that means for your own project.
+
+## Known issues of the demo
+
+* The showroom level used for the marketing material is not part of the demo package.
+* Some surfaces read very dark in shadow (the back of the solar panel, the fan blades).
+* Open door leaves stand about 45 cm beyond the frame.
+
+More in [Known limitations](known-limitations.md).
+
+## Using the pieces in your own project
+
+* The meshes are ordinary static meshes with sensible pivots, UVs and collision. They work without the grid.
+* `M_VWV_Surface` has parameters for paint colour, edge wear and dirt. Devices expose them as *Paint Color*, *Wear Amount* and *Grime Amount*.
+* A device with a screen binds it to the real state through `SetScreen`. Replace the meshes and keep the logic by changing the mesh of the device.
+
+## The older demo hall
+
+The first demo, a six-bay hall for the core components, is described in [The six-bay demo hall](demo-hall.md).

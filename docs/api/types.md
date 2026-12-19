@@ -1,6 +1,6 @@
 # Types
 
-All of these are usable in Blueprints. The complete list with every value is in the [generated reference](reference.md#enumerations).
+All of these are usable in Blueprints. The complete list with every value is in the generated references ([core](reference-core.md) and [gameplay](reference-gameplay.md)).
 
 ## Enumerations
 

@@ -5,78 +5,80 @@ hide:
   - toc
 ---
 
+<div class="vwv-hero" markdown>
+![Voltweave: wire the power grid](assets/img/brand/01_cover.jpg)
+</div>
+
 # Voltweave
 
-**A modular, replicated power grid for Unreal Engine 5.8.** Turn any Actor into a power source, consumer, switch, fuse, breaker or battery by adding a component. No C++ is required.
+**A modular, replicated power grid for Unreal Engine 5.8.** Turn any Actor into a power source, consumer, switch, fuse, breaker or battery by adding a component. Let players pull cables, build devices and repair faults while the game runs.
 
-[Get started :material-arrow-right:](getting-started/installation.md){ .md-button .md-button--primary }
-[Build your first network](getting-started/first-network.md){ .md-button }
+<div class="vwv-badges" markdown>
+<span>13 devices</span><span>37 meshes</span><span>Blueprint and C++</span><span>Server authoritative</span><span>Playable demo</span>
+</div>
+
+[Quick start :material-arrow-right:](getting-started/quick-start.md){ .md-button .md-button--primary }
+[What is in Voltweave](introduction.md){ .md-button }
+[Playable demo guide](demo.md){ .md-button }
 
 !!! info "Version"
-    This documentation describes Voltweave **0.2.0-rc.3** (release candidate) for Unreal Engine 5.8 on Windows 64-bit.
+    This documentation describes Voltweave **2.0.0** for Unreal Engine **5.8** on Windows 64-bit. Nothing else is supported in this release: see [Known limitations](known-limitations.md).
 
-## What you get
-
-| | |
-|---|---|
-| **Power sources** | Generators, solar panels, mains: capacity, on/off and a throttle. |
-| **Consumers** | Lights, machines, doors: demand, priority, brownouts, an all-or-nothing option. |
-| **Switches** | Open or close any connection at runtime. |
-| **Fuses and breakers** | A thermal trip curve, instant short-circuit trip, reset or replace, optional auto-reset. |
-| **Batteries** | Charge from surplus, discharge when supply is short, efficiency and limits. |
-| **Dynamic networks** | Wires can be added and removed while playing; networks split and merge automatically. |
-| **Outages** | Blackout and overload events per network, priority based load shedding. |
-| **Multiplayer** | Server authoritative; the state needed for visuals and interface is replicated. |
-| **No scripting for visuals** | The State Feedback component makes lights and materials follow a node. |
-| **Debugging** | Map Check, live runtime state, in-viewport wiring, a debugger tab, console commands. |
-
-## Find what you need
+## Start here
 
 <div class="grid cards" markdown>
 
--   :material-download: **[Installation](getting-started/installation.md)**
+-   :material-flash: **[Quick start](getting-started/quick-start.md)**
 
-    Requirements, installing the plugin and what you need to package a game.
+    A generator and a lamp in five minutes, then a player who pulls cables.
 
--   :material-flash: **[First power network](getting-started/first-network.md)**
+-   :material-school: **[Tutorials](tutorials/index.md)**
 
-    A generator, a lamp and a cable in five minutes. Blueprint only.
+    Six steps from a lamp to automation and multiplayer, in Blueprint and C++.
 
--   :material-graph: **[How the grid works](concepts/how-it-works.md)**
+-   :material-graph: **[Core concepts](concepts/core-concepts.md)**
 
-    Nodes, networks, sharing power, protection devices, time and authority.
+    Nodes, networks, sockets, wires, signals and authority in one page.
 
--   :material-puzzle: **[Components](components/index.md)**
+-   :material-cable-data: **[Runtime cables](systems/runtime-cables.md)**
 
-    Every component with its properties, functions and events.
+    Carry a cable, bend it around obstacles, plug it in. Validated by the server.
 
--   :material-script-text: **[Blueprint guide](guides/blueprint.md)** and **[C++ guide](guides/cpp.md)**
+-   :material-view-grid: **[Included devices](content/devices.md)**
 
-    Everyday workflow, wiring, events, and compiled C++ examples.
+    Thirteen ready-made devices with sockets, switches, screens and sounds.
 
--   :material-lightbulb-on: **[Example scenarios](scenarios/index.md)**
+-   :material-code-braces: **[Blueprint](integration/blueprint.md) and [C++](guides/cpp.md)**
 
-    A door that needs power, an emergency light, a solar panel, a fuse box and more.
+    Step by step Blueprint graphs, and C++ examples that are compiled against the real API.
 
 -   :material-lan: **[Multiplayer](multiplayer.md)**
 
-    Authority, replication and letting players act on the grid.
+    Who may change what, what is replicated and how to check it.
 
--   :material-book-open-variant: **[API reference](api/index.md)**
+-   :material-gamepad-variant: **[Playable demo guide](demo.md)**
 
-    The function library, the grid subsystem, events, types and the complete generated reference.
+    Controls, the ten objectives and how the demo uses the API.
 
 -   :material-wrench: **[Troubleshooting](troubleshooting.md)**
 
-    Map Check, debug tools and common problems.
+    Setup checks, debug tools and the most common mistakes.
 
 </div>
 
-## Requirements at a glance
+## What the documentation covers
 
-* Unreal Engine **5.8**, **Windows 64-bit**.
-* No third-party dependencies, and your project's input settings are never changed.
-* A C++ toolchain is needed when Unreal has to compile the plugin, and for packaging a game. Details on the [Installation](getting-started/installation.md) page.
+| Area | Pages |
+|---|---|
+| Learn | [Introduction](introduction.md), [Installation](getting-started/installation.md), [Quick start](getting-started/quick-start.md), [Tutorials](tutorials/index.md), [Core concepts](concepts/core-concepts.md), [Architecture](concepts/architecture.md) |
+| Systems | [Cables](systems/runtime-cables.md), [Generation](systems/generation.md), [Fuel](systems/fuel.md), [Storage](systems/storage.md), [Renewables](systems/renewables.md), [Distribution](systems/distribution-protection.md), [Faults](systems/faults-repair.md), [Building](systems/building.md), [Automation](systems/automation.md), [Save and load](systems/save-load.md) |
+| Integrate | [Multiplayer](multiplayer.md), [Blueprint](integration/blueprint.md), [C++](guides/cpp.md), [API reference](api/index.md) |
+| Content | [Devices](content/devices.md), [Meshes and materials](content/meshes-materials.md), [Custom devices](customization/custom-devices.md), [Custom meshes](customization/custom-meshes.md) |
+| Help | [Performance](performance.md), [Troubleshooting](troubleshooting.md), [Known limitations](known-limitations.md), [FAQ](faq.md), [Migration](migration.md), [Changelog](release-notes.md) |
+
+## Get Voltweave
+
+Links to the store page, the trailer and the demo download are added here when they are published. Until then this site only documents the product: see [Get Voltweave](resources.md).
 
 !!! note "Created with AI"
-    Voltweave was developed with the help of generative AI tools (code, documentation and the content generation scripts) and is covered by automated tests and verification steps. Please report anything that does not behave as documented.
+    Voltweave was developed with the help of generative AI tools (code, documentation and the content generation scripts) and is covered by automated tests and verification steps. Please report anything that does not behave as documented through the [support channel](support.md).

@@ -5,7 +5,7 @@ Checks
   1. Every C++ type name (UVWV..., AVWV..., FVWV..., EVWV...) mentioned in a page exists in the API.
   2. Every **bold** or *italic* phrase that looks like a Blueprint name, property or enum value is a known name.
   3. Every C++ code block either includes a snippet file or consists of lines that appear in a snippet file.
-  4. The version named in the pages matches the version of the API data.
+  4. The version named in the pages matches the version of the API data (history pages may name older ones).
   5. The repository contains no files that must never be published (plugin binaries, assets, descriptors, archives).
 
 Exit code 1 on any finding. Usage: python tools/verify_docs.py
@@ -78,6 +78,13 @@ ALLOWED = {
     "consumer state to text", "network state to text", "protection state to text", "battery state to text", "format watts",
     "developer tools", "github issues", "cable actor", "voltweave junction", "voltweave power source", "voltweave power consumer", "voltweave switch", "voltweave breaker / fuse",
     "voltweave battery", "voltweave state feedback", "voltweave cable", "voltweave consumer state",
+    "voltweave showcase", "get vwvsave subsystem", "get vwvsnapshot subsystem", "get vwvwiring subsystem", "play as client",
+    "play as listen server", "print string", "draw debug line", "runtime state", "persistent id", "place actors", "player controller",
+    "player controller class", "event tick", "environment source", "fuel tank", "logic gate", "power consumer", "power source",
+    "state feedback", "threshold sensor", "outlet a", "outlet b", "voltweave environment provider", "game state class",
+    "wire inventory", "voltweave wire style", "player state class", "event beginplay", "has authority", "point light",
+    "get player viewpoint", "advanced settings", "number of players", "net mode", "get forward vector", "get voltweave wiring",
+    "line trace by channel", "middle mouse button", "impact point", "impact normal", "class settings",
 }
 known |= ALLOWED
 
@@ -96,12 +103,12 @@ for f in os.listdir(os.path.join(ROOT, "snippets")):
     for line in open(os.path.join(ROOT, "snippets", f), encoding="utf-8"):
         snippet_lines.add(line.strip())
 
-generated = os.path.join(DOCS, "api", "reference.md")
+generated_pages = {os.path.join(DOCS, "api", n) for n in ("reference.md", "reference-core.md", "reference-gameplay.md")}
 for page in pages():
     rel = os.path.relpath(page, DOCS).replace("\\", "/")
     text = open(page, encoding="utf-8").read()
     # 1. type names
-    if page != generated:
+    if page not in generated_pages:
         for m in re.finditer(r"`((?:U|A|F|E)VWV\w+)`", text):
             if m.group(1) not in type_names:
                 findings.append(f"{rel}: unknown type `{m.group(1)}`")
@@ -110,7 +117,7 @@ for page in pages():
                 findings.append(f"{rel}: unknown VWV name `{m.group(1)}`")
     # strip code blocks for the phrase checks
     prose = re.sub(r"```.*?```", "", text, flags=re.S)
-    if page != generated and not rel.startswith("release-notes"):
+    if page not in generated_pages and not rel.startswith("release-notes"):
         for m in re.finditer(r"(?<![*\w])\*\*([^*\n]+)\*\*(?!\*)", prose):
             phrase = m.group(1).strip()
             if title_phrase.match(phrase) and phrase.lower() not in known:
@@ -128,13 +135,22 @@ for page in pages():
             s = line.strip()
             if s and s not in snippet_lines and not s.startswith("//"):
                 findings.append(f"{rel}: C++ line not found in any snippet: {s}")
-    # 4. version
-    for m in re.finditer(r"0\.2\.0-rc\.\d+", text):
-        if rel not in ("release-notes.md",) and m.group(0) != api["version"]:
-            findings.append(f"{rel}: version {m.group(0)} differs from API data {api['version']}")
+    # 4. version: the current version is the API version; old release candidate numbers may only appear in the history pages
+    history = ("release-notes.md", "migration.md", "performance.md")
+    for m in re.finditer(r"0\.\d+\.\d+(?:-rc\.\d+)?", text):
+        if rel in history or page in generated_pages:
+            continue
+        if m.group(0) not in ("0.2.0", "0.1.0") and m.group(0) != api["version"]:
+            findings.append(f"{rel}: version {m.group(0)} differs from API data {api['version']} (history belongs in release-notes.md)")
+    for m in re.finditer(r"\b\d+\.\d+\.\d+\b", text):
+        v = m.group(0)
+        if v.startswith("5.8") or v == api["version"] or rel in history or page in generated_pages:
+            continue
+        if re.match(r"^[01]\.\d+\.\d+$", v) and v not in ("0.2.0", "0.1.0"):
+            findings.append(f"{rel}: stale version number {v}")
 
 # 5. forbidden files
-forbidden_ext = {".uasset", ".umap", ".uplugin", ".dll", ".lib", ".pdb", ".exe", ".zip", ".usf", ".ush"}
+forbidden_ext = {".uasset", ".umap", ".uplugin", ".dll", ".lib", ".pdb", ".exe", ".zip", ".usf", ".ush", ".pak", ".mp4", ".mov"}
 for dirpath, dirs, files in os.walk(ROOT):
     dirs[:] = [d for d in dirs if d not in (".git", "site", "__pycache__")]
     for f in files:

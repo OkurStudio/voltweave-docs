@@ -1,6 +1,26 @@
 {
- "version": "0.2.0-rc.3",
+ "version": "2.0.0",
  "classes": [
+  {
+   "name": "AVWVBatteryRack",
+   "parent": "AVWVDevice",
+   "display": "Voltweave Battery Rack",
+   "doc": "A battery rack with a status screen.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVBreakerCabinet",
+   "parent": "AVWVDevice",
+   "display": "Voltweave Breaker Cabinet",
+   "doc": "A breaker cabinet with a line input, a load output and a lever. A breaker trips on overload and is reset with an interaction.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
   {
    "name": "AVWVCableActor",
    "parent": "AActor",
@@ -123,7 +143,546 @@
     }
    ],
    "kind": "class",
-   "file": "VWVCableActor.h"
+   "file": "VWVCableActor.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "AVWVConsumerDevice",
+   "parent": "AVWVDevice",
+   "display": null,
+   "doc": "Base of consumers with a single consumer node, a power inlet and a state dependent look.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVControlConsole",
+   "parent": "AVWVDevice",
+   "display": "Voltweave Control Console",
+   "doc": "A control console with a status screen, three gauges and a main feeder switch.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVDevice",
+   "parent": "AActor",
+   "display": null,
+   "doc": "Base of the ready-made devices of the Voltweave device catalog: generators, batteries, lamps, panels, doors, fans and more. Every device is a normal replicated Actor with the Voltweave components already wired up: place it in a level (or let players build it with the builder component), plug wires into its sockets and it works. Instrument screens, gauge needles, lamps and moving parts follow the real state of the device on the server and on all clients. Colour and wear are customisable per instance without touching a material: set PaintColor (and optionally WearAmount and GrimeAmount). Devices are the functional part of a scene; decorative props are plain static meshes and never take part in the grid.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Body",
+     "display": "Body",
+     "ctype": "TObjectPtr<UStaticMeshComponent>",
+     "default": "",
+     "category": "Device",
+     "editable": false,
+     "readonly_runtime": true,
+     "config": false,
+     "doc": "The device's visible body."
+    },
+    {
+     "type": "property",
+     "name": "bOverridePaint",
+     "display": "Override Paint",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Device|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Replace the main paint colour of the device (the slot named in PaintSlots)."
+    },
+    {
+     "type": "property",
+     "name": "PaintColor",
+     "display": "Paint Color",
+     "ctype": "FLinearColor",
+     "default": "FLinearColor(0.7f, 0.42f, 0.01f)",
+     "category": "Device|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The paint colour used when bOverridePaint is on."
+    },
+    {
+     "type": "property",
+     "name": "WearAmount",
+     "display": "Wear Amount",
+     "ctype": "float",
+     "default": "-1.f",
+     "category": "Device|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How worn the paint is on edges and scratches, 0..1. Negative keeps the material default."
+    },
+    {
+     "type": "property",
+     "name": "GrimeAmount",
+     "display": "Grime Amount",
+     "ctype": "float",
+     "default": "-1.f",
+     "category": "Device|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How dirty the device is in crevices and low areas, 0..1. Negative keeps the material default."
+    },
+    {
+     "type": "property",
+     "name": "PaintSlots",
+     "display": "Paint Slots",
+     "ctype": "TArray<FName>",
+     "default": "",
+     "category": "Device|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Material slots that receive the paint settings."
+    },
+    {
+     "type": "property",
+     "name": "BodyMeshAsset",
+     "display": "Body Mesh Asset",
+     "ctype": "TSoftObjectPtr<UStaticMesh>",
+     "default": "",
+     "category": "Device",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Mesh of the device body, loaded when the device is created."
+    },
+    {
+     "type": "function",
+     "name": "RefreshLook",
+     "display": "Refresh Look",
+     "signature": "void RefreshLook()",
+     "pure": false,
+     "doc": "Applies the paint settings again (after changing them at runtime).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "PosePart",
+     "display": "Pose Part",
+     "signature": "void PosePart(FName Part, float Value)",
+     "pure": false,
+     "doc": "Puts a moving part into a pose: Spin takes an angle in degrees, Needle and Slide take 0..1 (see EVWVPartMotion). The device uses exactly this function to animate itself, so posing a part shows what the running device does. Combine it with Freeze Visuals to pose parts by hand (screenshots, tests, cut scenes).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetMotionParts",
+     "display": "Get Motion Parts",
+     "signature": "TArray<FName> GetMotionParts() const",
+     "pure": true,
+     "doc": "Names of all moving parts of this device.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetPartComponent",
+     "display": "Get Part Component",
+     "signature": "UStaticMeshComponent* GetPartComponent(FName Part) const",
+     "pure": true,
+     "doc": "The component of a moving part (null if the device has no such part).",
+     "static": false
+    },
+    {
+     "type": "property",
+     "name": "bFreezeVisuals",
+     "display": "Freeze Visuals",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Device|Debug",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "While true the device does not animate its screens and parts by itself (they stay in the pose you gave them)."
+    },
+    {
+     "type": "property",
+     "name": "PartMeshes",
+     "display": "Part Meshes",
+     "ctype": "TMap<FName, TSoftObjectPtr<UStaticMesh>>",
+     "default": "",
+     "category": "Device",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Meshes of the moving parts, loaded with the body."
+    },
+    {
+     "type": "property",
+     "name": "LoopSound",
+     "display": "Loop Sound",
+     "ctype": "TObjectPtr<USoundBase>",
+     "default": "",
+     "category": "Device|Audio",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Sound played while the device is \"active\" (a running generator, a spinning fan)."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVDieselGenerator",
+   "parent": "AVWVDevice",
+   "display": "Voltweave Diesel Generator",
+   "doc": "A diesel generator with a fuel tank, control cabinet and two outlets. Start it, refuel it, repair it: all by interaction.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVDistributionBox",
+   "parent": "AVWVDevice",
+   "display": "Voltweave Distribution Box",
+   "doc": "A distribution box: four outlets on one junction.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVGridSnapshotActor",
+   "parent": "AActor",
+   "display": null,
+   "doc": "One replicated Actor per world that carries the network summaries to the clients. It checks the grid four times per second and only sends something when a network changed noticeably, so a steady grid costs no bandwidth. Spawned by the snapshot subsystem.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVSnapshot.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVHighbayLamp",
+   "parent": "AVWVConsumerDevice",
+   "display": "Voltweave High Bay Lamp",
+   "doc": "A hanging high bay lamp for halls.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVPowerStation",
+   "parent": "AVWVBatteryRack",
+   "display": "Voltweave Portable Power Station",
+   "doc": "A portable power station: a small battery with two plug-in terminals.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVSlidingDoor",
+   "parent": "AVWVConsumerDevice",
+   "display": "Voltweave Sliding Door",
+   "doc": "An electric sliding door: open while it has power, closed without.",
+   "members": [
+    {
+     "type": "property",
+     "name": "OpenDistanceCm",
+     "display": "Open Distance Cm",
+     "ctype": "float",
+     "default": "120.f",
+     "category": "Door",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Opening width gained when fully open, in centimeters: the two leaves each slide half of it apart."
+    },
+    {
+     "type": "property",
+     "name": "bOpenWhenPowered",
+     "display": "Open When Powered",
+     "ctype": "bool",
+     "default": "true",
+     "category": "Door",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "True while the door should be open. By default it opens when powered; override to build locked doors."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVSolarPanel",
+   "parent": "AVWVDevice",
+   "display": "Voltweave Solar Panel",
+   "doc": "A solar panel that produces power by day.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVVentFan",
+   "parent": "AVWVConsumerDevice",
+   "display": "Voltweave Ventilation Fan",
+   "doc": "A ventilation fan: it spins up while it is powered.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVWallLamp",
+   "parent": "AVWVConsumerDevice",
+   "display": "Voltweave Wall Lamp",
+   "doc": "A caged wall lamp.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVWindTurbine",
+   "parent": "AVWVDevice",
+   "display": "Voltweave Wind Turbine",
+   "doc": "A small wind turbine; the rotor turns with the wind.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVWireActor",
+   "parent": "AActor",
+   "display": "Voltweave Wire",
+   "doc": "A wire a player built between two sockets. It is replicated, has at most 16 waypoints between its plugs and is drawn as a bent tube that lights up while power flows. Creating it connects the two nodes electrically, destroying it disconnects them. Spawn wires with the wiring component (players) or UVWVWireActor::BuildWire (server code). The same class is used locally as an unreplicated preview while a player carries a wire.",
+   "members": [
+    {
+     "type": "function",
+     "name": "BuildWire",
+     "display": "Build Wire",
+     "signature": "static AVWVWireActor* BuildWire(const UObject* WorldContextObject, UVWVSocketComponent* SocketA, UVWVSocketComponent* SocketB, const TArray<FVector>& Waypoints, UVWVWireStyle* Style, EVWVWireResult& OutResult)",
+     "pure": false,
+     "doc": "Creates a wire between two sockets and connects their nodes. Server only. Checks compatibility and capacity but not reach or obstruction (see the wiring component for player requests). Returns null and the reason if the wire is refused.",
+     "static": true
+    },
+    {
+     "type": "function",
+     "name": "Sever",
+     "display": "Sever",
+     "signature": "void Sever()",
+     "pure": false,
+     "doc": "Cuts the wire: it disappears and its two nodes are disconnected. Use it for sabotage, damage or scripted events. Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetSocketA",
+     "display": "Get Socket A",
+     "signature": "UVWVSocketComponent* GetSocketA() const",
+     "pure": true,
+     "doc": "First plug of the wire.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetSocketB",
+     "display": "Get Socket B",
+     "signature": "UVWVSocketComponent* GetSocketB() const",
+     "pure": true,
+     "doc": "Second plug of the wire.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetOtherSocket",
+     "display": "Get Other Socket",
+     "signature": "UVWVSocketComponent* GetOtherSocket(const UVWVSocketComponent* Socket) const",
+     "pure": true,
+     "doc": "The plug at the other end, or null if Socket does not belong to this wire.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetLengthCm",
+     "display": "Get Length Cm",
+     "signature": "float GetLengthCm() const",
+     "pure": true,
+     "doc": "Length of the wire from plug to plug in centimeters.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetWireStyle",
+     "display": "Get Wire Style",
+     "signature": "UVWVWireStyle* GetWireStyle() const",
+     "pure": true,
+     "doc": "Style of this wire (may be null for the defaults).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "IsLive",
+     "display": "Is Live",
+     "signature": "bool IsLive() const",
+     "pure": true,
+     "doc": "True while both ends carry power.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetWaypoints",
+     "display": "Get Waypoints",
+     "signature": "TArray<FVector> GetWaypoints() const",
+     "pure": true,
+     "doc": "Interior waypoints in world space, ordered from socket A to socket B.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetPolyline",
+     "display": "Get Polyline",
+     "signature": "TArray<FVector> GetPolyline() const",
+     "pure": true,
+     "doc": "The whole route including plugs and leads, from socket A to socket B.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetDistanceToPoint",
+     "display": "Get Distance To Point",
+     "signature": "float GetDistanceToPoint(const FVector& Point) const",
+     "pure": true,
+     "doc": "Distance from a point to the wire in centimeters.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnWireRebuilt",
+     "display": "On Wire Rebuilt",
+     "ctype": "FVWVWireEvent",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on server and clients after the wire was drawn or redrawn."
+    },
+    {
+     "type": "property",
+     "name": "Root",
+     "display": "Root",
+     "ctype": "TObjectPtr<USceneComponent>",
+     "default": "",
+     "category": "Wire",
+     "editable": false,
+     "readonly_runtime": true,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DefaultMaterialAsset",
+     "display": "Default Material Asset",
+     "ctype": "TSoftObjectPtr<UMaterialInterface>",
+     "default": "",
+     "category": "Wire",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    }
+   ],
+   "kind": "class",
+   "file": "VWVWireActor.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "AVWVWorkLamp",
+   "parent": "AVWVConsumerDevice",
+   "display": "Voltweave Work Lamp",
+   "doc": "A work lamp on a stand.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "FVWVComponentRef",
+   "parent": null,
+   "display": null,
+   "doc": "Points at a component of an Actor: the Actor and, if it has several of the right kind, the component's name.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Actor",
+     "display": "Actor",
+     "ctype": "TSoftObjectPtr<AActor>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Actor that owns the component. Leave empty to use the Actor of the component that holds this reference."
+    },
+    {
+     "type": "property",
+     "name": "ComponentName",
+     "display": "Component Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Voltweave",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Name of the component. Leave empty to use the first suitable component."
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "FVWVComponentSave",
+   "parent": null,
+   "display": null,
+   "doc": "Saved values of one component (a source, a switch, a fuel tank...), keyed by value name.",
+   "members": [
+    {
+     "type": "property",
+     "name": "ComponentName",
+     "display": "Component Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Values",
+     "display": "Values",
+     "ctype": "TMap<FName, float>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "FVWVConnectionTarget",
@@ -157,7 +716,138 @@
     }
    ],
    "kind": "struct",
-   "file": "VWVNodeComponent.h"
+   "file": "VWVNodeComponent.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "FVWVDeviceSave",
+   "parent": null,
+   "display": null,
+   "doc": "Saved state of one device.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Key",
+     "display": "Key",
+     "ctype": "FString",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Persistent id as text, or the Actor name for devices without an id component."
+    },
+    {
+     "type": "property",
+     "name": "bRuntimeSpawned",
+     "display": "Runtime Spawned",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "SpawnClass",
+     "display": "Spawn Class",
+     "ctype": "TSoftClassPtr<AActor>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Transform",
+     "display": "Transform",
+     "ctype": "FTransform",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Components",
+     "display": "Components",
+     "ctype": "TArray<FVWVComponentSave>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "FVWVEdgeSave",
+   "parent": null,
+   "display": null,
+   "doc": "A connection between two nodes that is not a player built wire (designer wiring, editor cables).",
+   "members": [
+    {
+     "type": "property",
+     "name": "DeviceA",
+     "display": "Device A",
+     "ctype": "FString",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "NodeA",
+     "display": "Node A",
+     "ctype": "FName",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DeviceB",
+     "display": "Device B",
+     "ctype": "FString",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "NodeB",
+     "display": "Node B",
+     "ctype": "FName",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "FVWVFeedbackLook",
@@ -203,7 +893,8 @@
     }
    ],
    "kind": "struct",
-   "file": "VWVFeedbackComponent.h"
+   "file": "VWVFeedbackComponent.h",
+   "module": "Voltweave"
   },
   {
    "name": "FVWVNetworkInfo",
@@ -321,7 +1012,725 @@
     }
    ],
    "kind": "struct",
-   "file": "VWVTypes.h"
+   "file": "VWVTypes.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "FVWVNetworkSnapshot",
+   "parent": null,
+   "display": null,
+   "doc": "Compact summary of one network, available on server and clients (the core only offers network totals on the server).",
+   "members": [
+    {
+     "type": "property",
+     "name": "NetworkId",
+     "display": "Network Id",
+     "ctype": "int32",
+     "default": "INDEX_NONE",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "State",
+     "display": "State",
+     "ctype": "EVWVNetworkState",
+     "default": "EVWVNetworkState::Idle",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "NodeCount",
+     "display": "Node Count",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "SupplyCapacityWatts",
+     "display": "Supply Capacity Watts",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Watts, rounded to 10 W."
+    },
+    {
+     "type": "property",
+     "name": "DemandWatts",
+     "display": "Demand Watts",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DeliveredWatts",
+     "display": "Delivered Watts",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "BatteryDischargeWatts",
+     "display": "Battery Discharge Watts",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "BatteryChargeWatts",
+     "display": "Battery Charge Watts",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVSnapshot.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "FVWVPanelData",
+   "parent": null,
+   "display": null,
+   "doc": "Everything a gauge, screen or indicator light of a control panel needs, collected in one place.",
+   "members": [
+    {
+     "type": "property",
+     "name": "bValid",
+     "display": "Valid",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "False while the panel has no node to read."
+    },
+    {
+     "type": "property",
+     "name": "bEnergized",
+     "display": "Energized",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The node itself is energized."
+    },
+    {
+     "type": "property",
+     "name": "Indicator",
+     "display": "Indicator",
+     "ctype": "EVWVIndicatorState",
+     "default": "EVWVIndicatorState::Off",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "NetworkState",
+     "display": "Network State",
+     "ctype": "EVWVNetworkState",
+     "default": "EVWVNetworkState::Idle",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Health of the network the node belongs to."
+    },
+    {
+     "type": "property",
+     "name": "NetworkId",
+     "display": "Network Id",
+     "ctype": "int32",
+     "default": "INDEX_NONE",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "NodeCount",
+     "display": "Node Count",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "SupplyWatts",
+     "display": "Supply Watts",
+     "ctype": "float",
+     "default": "0.f",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Watts the network can deliver, requests and delivers (rounded to 10 W)."
+    },
+    {
+     "type": "property",
+     "name": "DemandWatts",
+     "display": "Demand Watts",
+     "ctype": "float",
+     "default": "0.f",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DeliveredWatts",
+     "display": "Delivered Watts",
+     "ctype": "float",
+     "default": "0.f",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "LoadFraction",
+     "display": "Load Fraction",
+     "ctype": "float",
+     "default": "0.f",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Delivered watts relative to the supply, 0..1."
+    },
+    {
+     "type": "property",
+     "name": "bOverloaded",
+     "display": "Overloaded",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "True if demand exceeds what the network delivers."
+    },
+    {
+     "type": "property",
+     "name": "BatteryFraction",
+     "display": "Battery Fraction",
+     "ctype": "float",
+     "default": "-1.f",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Charge of the first battery on the panel's Actor (0..1), or a negative value if it has none."
+    },
+    {
+     "type": "property",
+     "name": "FuelFraction",
+     "display": "Fuel Fraction",
+     "ctype": "float",
+     "default": "-1.f",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fill level of the first fuel tank on the panel's Actor (0..1), or a negative value if it has none."
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVPanelComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "FVWVRestoreReport",
+   "parent": null,
+   "display": null,
+   "doc": "What a load did. Problems never abort a load: missing or duplicate devices are skipped and listed here.",
+   "members": [
+    {
+     "type": "property",
+     "name": "bSuccess",
+     "display": "Success",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DevicesRestored",
+     "display": "Devices Restored",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DevicesSpawned",
+     "display": "Devices Spawned",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DevicesRemoved",
+     "display": "Devices Removed",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DevicesMissing",
+     "display": "Devices Missing",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "EdgesConnected",
+     "display": "Edges Connected",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "EdgesDisconnected",
+     "display": "Edges Disconnected",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "WiresRestored",
+     "display": "Wires Restored",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "WiresSkipped",
+     "display": "Wires Skipped",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Warnings",
+     "display": "Warnings",
+     "ctype": "TArray<FString>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "FVWVSaveData",
+   "parent": null,
+   "display": null,
+   "doc": "Everything Voltweave saves about a world. Versioned: new plugin versions can read old data.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Version",
+     "display": "Version",
+     "ctype": "int32",
+     "default": "VWVSaveDataVersion",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Devices",
+     "display": "Devices",
+     "ctype": "TArray<FVWVDeviceSave>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Edges",
+     "display": "Edges",
+     "ctype": "TArray<FVWVEdgeSave>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Wires",
+     "display": "Wires",
+     "ctype": "TArray<FVWVWireSave>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "FVWVWireSave",
+   "parent": null,
+   "display": null,
+   "doc": "A player built wire with its route.",
+   "members": [
+    {
+     "type": "property",
+     "name": "DeviceA",
+     "display": "Device A",
+     "ctype": "FString",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "SocketA",
+     "display": "Socket A",
+     "ctype": "FName",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "DeviceB",
+     "display": "Device B",
+     "ctype": "FString",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "SocketB",
+     "display": "Socket B",
+     "ctype": "FName",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Waypoints",
+     "display": "Waypoints",
+     "ctype": "TArray<FVector>",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Style",
+     "display": "Style",
+     "ctype": "FSoftObjectPath",
+     "default": "",
+     "category": "Voltweave",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "FVWVWiringSession",
+   "parent": null,
+   "display": null,
+   "doc": "The wire a player currently carries. Replicated to the owning player only.",
+   "members": [
+    {
+     "type": "property",
+     "name": "bActive",
+     "display": "Active",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Voltweave|Wiring",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "True while the player carries a wire."
+    },
+    {
+     "type": "property",
+     "name": "Source",
+     "display": "Source",
+     "ctype": "TObjectPtr<UVWVSocketComponent>",
+     "default": "",
+     "category": "Voltweave|Wiring",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Socket the wire is plugged into."
+    },
+    {
+     "type": "property",
+     "name": "Waypoints",
+     "display": "Waypoints",
+     "ctype": "TArray<FVector_NetQuantize10>",
+     "default": "",
+     "category": "Voltweave|Wiring",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Bends placed so far, from the source plug towards the player."
+    },
+    {
+     "type": "property",
+     "name": "Style",
+     "display": "Style",
+     "ctype": "TObjectPtr<UVWVWireStyle>",
+     "default": "",
+     "category": "Voltweave|Wiring",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Style of the wire (null for the defaults)."
+    },
+    {
+     "type": "property",
+     "name": "UsedLengthCm",
+     "display": "Used Length Cm",
+     "ctype": "float",
+     "default": "0.f",
+     "category": "Voltweave|Wiring",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Length of wire already laid, up to the last waypoint."
+    },
+    {
+     "type": "property",
+     "name": "MaxLengthCm",
+     "display": "Max Length Cm",
+     "ctype": "float",
+     "default": "0.f",
+     "category": "Voltweave|Wiring",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Longest wire the player can build in this session."
+    }
+   ],
+   "kind": "struct",
+   "file": "VWVWiringComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "IVWVEnvironmentProvider",
+   "parent": null,
+   "display": null,
+   "doc": "Optional link to your weather or day-night system. Implement it on the GameState or WorldSettings (C++ or Blueprint) and environment sources use your values instead of their built-in cycle.",
+   "members": [
+    {
+     "type": "function",
+     "name": "GetEnvironmentFactor",
+     "display": "Get Environment Factor",
+     "signature": "float GetEnvironmentFactor(EVWVEnvironmentKind Kind) const",
+     "pure": false,
+     "doc": "Strength of the environment for a source kind, 0 (none) to 1 (best). Return a negative value to let the built-in model decide.",
+     "static": false
+    }
+   ],
+   "kind": "interface",
+   "file": "VWVEnvironmentSource.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "IVWVRefuelable",
+   "parent": null,
+   "display": null,
+   "doc": "Implement on any Actor that can be refuelled (a generator, a vehicle, a lantern) so players and tools can fill it without knowing its class.",
+   "members": [
+    {
+     "type": "function",
+     "name": "AddFuel",
+     "display": "Add Fuel",
+     "signature": "float AddFuel(float Liters)",
+     "pure": false,
+     "doc": "Adds fuel. Returns the amount that was accepted in liters. Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetFuelFraction",
+     "display": "Get Fuel Fraction",
+     "signature": "float GetFuelFraction() const",
+     "pure": false,
+     "doc": "Fill level between 0 and 1.",
+     "static": false
+    }
+   ],
+   "kind": "interface",
+   "file": "VWVFuelTankComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "IVWVWireInventory",
+   "parent": null,
+   "display": null,
+   "doc": "Optional bridge to your inventory. Implement it on the player's Pawn, PlayerController or PlayerState (C++ or Blueprint) and the wiring component asks it how much wire the player owns, spends it when a wire is built and gives it back when a wire is removed. Without the interface the player has unlimited wire, limited only by the wire style. All calls happen on the server.",
+   "members": [
+    {
+     "type": "function",
+     "name": "GetAvailableWireLength",
+     "display": "Get Available Wire Length",
+     "signature": "float GetAvailableWireLength(const UVWVWireStyle* Style) const",
+     "pure": false,
+     "doc": "Length of wire of this style the player can use right now, in centimeters. Return a negative value for unlimited.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "SpendWireLength",
+     "display": "Spend Wire Length",
+     "signature": "bool SpendWireLength(const UVWVWireStyle* Style, float LengthCm)",
+     "pure": false,
+     "doc": "Takes the length of a finished wire out of the inventory. Return false to refuse (the wire is not built).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "RefundWireLength",
+     "display": "Refund Wire Length",
+     "signature": "void RefundWireLength(const UVWVWireStyle* Style, float LengthCm)",
+     "pure": false,
+     "doc": "Puts wire back, e.g. when a player removes a wire.",
+     "static": false
+    }
+   ],
+   "kind": "interface",
+   "file": "VWVWireInventory.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "UVWVBatteryComponent",
@@ -535,7 +1944,8 @@
     }
    ],
    "kind": "class",
-   "file": "VWVBatteryComponent.h"
+   "file": "VWVBatteryComponent.h",
+   "module": "Voltweave"
   },
   {
    "name": "UVWVBlueprintLibrary",
@@ -653,7 +2063,151 @@
     }
    ],
    "kind": "class",
-   "file": "VWVBlueprintLibrary.h"
+   "file": "VWVBlueprintLibrary.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "UVWVBuilderComponent",
+   "parent": "UActorComponent",
+   "display": "Voltweave Builder",
+   "doc": "Lets players place and remove devices (generators, batteries, lamps, ... any Actor class you allow) while the game runs, so they can build their own power networks together with the wiring component. Add it to the PlayerController. Every request is validated on the server: the class must be on the allow list, the spot must be within reach and free, the player must not exceed the placement limit. Devices that bring Voltweave node components join the grid by themselves; wires attached to a removed device disappear with it.",
+   "members": [
+    {
+     "type": "property",
+     "name": "AllowedClasses",
+     "display": "Allowed Classes",
+     "ctype": "TArray<TSubclassOf<AActor>>",
+     "default": "",
+     "category": "Builder",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Actor classes this player may place. Requests for other classes are refused."
+    },
+    {
+     "type": "property",
+     "name": "ReachDistanceCm",
+     "display": "Reach Distance Cm",
+     "ctype": "float",
+     "default": "600.f",
+     "category": "Builder",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How far from the player a device may be placed or removed."
+    },
+    {
+     "type": "property",
+     "name": "MaxPlacedDevices",
+     "display": "Max Placed Devices",
+     "ctype": "int32",
+     "default": "0",
+     "category": "Builder",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Devices one player may have placed at the same time. 0 means unlimited."
+    },
+    {
+     "type": "property",
+     "name": "GridSnapCm",
+     "display": "Grid Snap Cm",
+     "ctype": "float",
+     "default": "0.f",
+     "category": "Builder",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Placement positions snap to this grid. 0 disables snapping."
+    },
+    {
+     "type": "property",
+     "name": "PlacementChannel",
+     "display": "Placement Channel",
+     "ctype": "TEnumAsByte<ECollisionChannel>",
+     "default": "ECC_Visibility",
+     "category": "Builder",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Channel used to find the floor under the aim point."
+    },
+    {
+     "type": "function",
+     "name": "PlaceDevice",
+     "display": "Place Device",
+     "signature": "void PlaceDevice(TSubclassOf<AActor> DeviceClass, const FTransform& Transform)",
+     "pure": false,
+     "doc": "Asks the server to place a device.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "RemoveDevice",
+     "display": "Remove Device",
+     "signature": "void RemoveDevice(AActor* Device)",
+     "pure": false,
+     "doc": "Asks the server to remove a device that was placed by a builder.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetPlacementTransform",
+     "display": "Get Placement Transform",
+     "signature": "bool GetPlacementTransform(const FVector& Origin, const FVector& Direction, float YawDegrees, FTransform& OutTransform) const",
+     "pure": false,
+     "doc": "Where a device would stand if the player aims along Direction: the aimed surface point snapped to the grid, rotated by YawDegrees.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetPlacedDevices",
+     "display": "Get Placed Devices",
+     "signature": "TArray<AActor*> GetPlacedDevices() const",
+     "pure": true,
+     "doc": "Devices this player placed that still exist.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnDevicePlaced",
+     "display": "On Device Placed",
+     "ctype": "FVWVDevicePlaced",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on the server when a device was placed."
+    },
+    {
+     "type": "event",
+     "name": "OnDeviceRemoved",
+     "display": "On Device Removed",
+     "ctype": "FVWVDeviceRemoved",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on the server when a device was removed."
+    },
+    {
+     "type": "event",
+     "name": "OnPlacementRejected",
+     "display": "On Placement Rejected",
+     "ctype": "FVWVPlacementRejected",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires for the player when the server refused a request."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVBuilderComponent.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "UVWVConsumerComponent",
@@ -834,7 +2388,318 @@
     }
    ],
    "kind": "class",
-   "file": "VWVConsumerComponent.h"
+   "file": "VWVConsumerComponent.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "UVWVEnvironmentSourceComponent",
+   "parent": "UActorComponent",
+   "display": "Voltweave Environment Source",
+   "doc": "Makes a Voltweave Power Source follow the environment: a solar panel produces by day, a wind turbine with the breeze. The component sets the source's output scale a few times per second on the server (a replicated value, so clients see it too). The built-in models are deterministic and need nothing from your project; plug in your own day and weather through IVWVEnvironmentProvider.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Kind",
+     "display": "Kind",
+     "ctype": "EVWVEnvironmentKind",
+     "default": "EVWVEnvironmentKind::Solar",
+     "category": "Environment",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "SourceName",
+     "display": "Source Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Environment",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Name of the power source to drive. Leave empty to use the first source of the Actor."
+    },
+    {
+     "type": "property",
+     "name": "bUseProvider",
+     "display": "Use Provider",
+     "ctype": "bool",
+     "default": "true",
+     "category": "Environment",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Asks the GameState and the WorldSettings for a provider first."
+    },
+    {
+     "type": "property",
+     "name": "DayLengthSeconds",
+     "display": "Day Length Seconds",
+     "ctype": "float",
+     "default": "600.f",
+     "category": "Environment|Solar",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Length of a day in real seconds (Solar)."
+    },
+    {
+     "type": "property",
+     "name": "StartTimeOfDay",
+     "display": "Start Time Of Day",
+     "ctype": "float",
+     "default": "0.4f",
+     "category": "Environment|Solar",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Time of day at game start, 0 = midnight, 0.5 = noon (Solar)."
+    },
+    {
+     "type": "property",
+     "name": "CloudStrength",
+     "display": "Cloud Strength",
+     "ctype": "float",
+     "default": "0.3f",
+     "category": "Environment|Solar",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How much clouds can reduce sunlight, 0..1 (Solar)."
+    },
+    {
+     "type": "property",
+     "name": "AverageWind",
+     "display": "Average Wind",
+     "ctype": "float",
+     "default": "0.5f",
+     "category": "Environment|Wind",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Average wind strength 0..1 (Wind)."
+    },
+    {
+     "type": "property",
+     "name": "Gustiness",
+     "display": "Gustiness",
+     "ctype": "float",
+     "default": "0.4f",
+     "category": "Environment|Wind",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How much the wind varies around the average, 0..1 (Wind)."
+    },
+    {
+     "type": "property",
+     "name": "SmoothingSeconds",
+     "display": "Smoothing Seconds",
+     "ctype": "float",
+     "default": "2.f",
+     "category": "Environment",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Seconds over which the output follows a change."
+    },
+    {
+     "type": "function",
+     "name": "GetTargetFactor",
+     "display": "Get Target Factor",
+     "signature": "float GetTargetFactor() const",
+     "pure": true,
+     "doc": "The factor the model gives right now (0..1), before smoothing.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "EvaluateDaylight",
+     "display": "Evaluate Daylight",
+     "signature": "static float EvaluateDaylight(float TimeOfDay)",
+     "pure": true,
+     "doc": "The built-in day and night curve for a time of day in [0..1] (0 midnight): zero at night, one at noon.",
+     "static": true
+    }
+   ],
+   "kind": "class",
+   "file": "VWVEnvironmentSource.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVFaultComponent",
+   "parent": "UActorComponent",
+   "display": "Voltweave Fault",
+   "doc": "Health and repair for a device. Damage it from your game (explosions, overloads, enemies, a script) with ApplyDamage; when the health falls to the fault threshold the device fails the way you chose, and players bring it back with Repair (the Repair interaction does this). Health is replicated, so every player can see the device's condition and show sparks, smoke and sounds from the events.",
+   "members": [
+    {
+     "type": "property",
+     "name": "MaxHealth",
+     "display": "Max Health",
+     "ctype": "float",
+     "default": "100.f",
+     "category": "Fault",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Health of a new device."
+    },
+    {
+     "type": "property",
+     "name": "FaultThresholdFraction",
+     "display": "Fault Threshold Fraction",
+     "ctype": "float",
+     "default": "0.25f",
+     "category": "Fault",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The device is faulted while its health is at or below this fraction of MaxHealth."
+    },
+    {
+     "type": "property",
+     "name": "RepairedFraction",
+     "display": "Repaired Fraction",
+     "ctype": "float",
+     "default": "0.6f",
+     "category": "Fault",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The device is repaired (fault ends) once its health is above this fraction."
+    },
+    {
+     "type": "property",
+     "name": "Effect",
+     "display": "Effect",
+     "ctype": "EVWVFaultEffect",
+     "default": "EVWVFaultEffect::DisableDevice",
+     "category": "Fault",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "What a fault does to the device."
+    },
+    {
+     "type": "property",
+     "name": "ReducedOutputScale",
+     "display": "Reduced Output Scale",
+     "ctype": "float",
+     "default": "0.3f",
+     "category": "Fault",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Output scale of a source while faulted, for the ReduceOutput effect."
+    },
+    {
+     "type": "property",
+     "name": "NodeName",
+     "display": "Node Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Fault",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Node that fails. Leave empty to use every node of the Actor."
+    },
+    {
+     "type": "function",
+     "name": "ApplyDamage",
+     "display": "Apply Damage",
+     "signature": "void ApplyDamage(float Amount)",
+     "pure": false,
+     "doc": "Removes health. Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "Repair",
+     "display": "Repair",
+     "signature": "void Repair(float Amount)",
+     "pure": false,
+     "doc": "Adds health. Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "SetHealth",
+     "display": "Set Health",
+     "signature": "void SetHealth(float NewHealth)",
+     "pure": false,
+     "doc": "Sets the health directly. Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetHealth",
+     "display": "Get Health",
+     "signature": "float GetHealth() const",
+     "pure": true,
+     "doc": "Current health.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetHealthFraction",
+     "display": "Get Health Fraction",
+     "signature": "float GetHealthFraction() const",
+     "pure": true,
+     "doc": "Health between 0 and 1.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "IsFaulted",
+     "display": "Is Faulted",
+     "signature": "bool IsFaulted() const",
+     "pure": true,
+     "doc": "True while the device is faulted.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnFaulted",
+     "display": "On Faulted",
+     "ctype": "FVWVFaultEvent",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on server and clients when the device becomes faulted."
+    },
+    {
+     "type": "event",
+     "name": "OnRepaired",
+     "display": "On Repaired",
+     "ctype": "FVWVFaultEvent",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on server and clients when the device is repaired."
+    },
+    {
+     "type": "event",
+     "name": "OnHealthChanged",
+     "display": "On Health Changed",
+     "ctype": "FVWVFaultEvent",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on server and clients when the health changed."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVFaultComponent.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "UVWVFeedbackComponent",
@@ -1027,7 +2892,220 @@
     }
    ],
    "kind": "class",
-   "file": "VWVFeedbackComponent.h"
+   "file": "VWVFeedbackComponent.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "UVWVFuelTankComponent",
+   "parent": "UActorComponent",
+   "display": "Voltweave Fuel Tank",
+   "doc": "A fuel tank for a power source. While the source runs it burns fuel: a little when idle and more the harder the source is loaded (the load comes from the grid, so a generator that feeds more lamps empties faster). When the tank is empty the source stops. Add the component to the Actor that has the Voltweave Power Source. Everything is decided on the server; the fill level is replicated.",
+   "members": [
+    {
+     "type": "property",
+     "name": "CapacityLiters",
+     "display": "Capacity Liters",
+     "ctype": "float",
+     "default": "60.f",
+     "category": "Fuel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Tank size in liters."
+    },
+    {
+     "type": "property",
+     "name": "InitialFillFraction",
+     "display": "Initial Fill Fraction",
+     "ctype": "float",
+     "default": "0.5f",
+     "category": "Fuel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fuel in the tank when the game starts, as a fraction of the capacity."
+    },
+    {
+     "type": "property",
+     "name": "IdleLitersPerHour",
+     "display": "Idle Liters Per Hour",
+     "ctype": "float",
+     "default": "2.f",
+     "category": "Fuel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Consumption while the source runs without load, in liters per hour."
+    },
+    {
+     "type": "property",
+     "name": "FullLoadLitersPerHour",
+     "display": "Full Load Liters Per Hour",
+     "ctype": "float",
+     "default": "14.f",
+     "category": "Fuel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Consumption at full load in liters per hour. Real consumption is interpolated by the source's load."
+    },
+    {
+     "type": "property",
+     "name": "TimeScale",
+     "display": "Time Scale",
+     "ctype": "float",
+     "default": "1.f",
+     "category": "Fuel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Speeds fuel consumption up for gameplay (a value of 60 burns one hour of fuel per minute)."
+    },
+    {
+     "type": "property",
+     "name": "LowFuelFraction",
+     "display": "Low Fuel Fraction",
+     "ctype": "float",
+     "default": "0.15f",
+     "category": "Fuel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "A low fuel warning is sent when the fill level falls below this fraction."
+    },
+    {
+     "type": "property",
+     "name": "SourceName",
+     "display": "Source Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Fuel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Name of the power source this tank feeds. Leave empty to use the first source of the Actor."
+    },
+    {
+     "type": "function",
+     "name": "Refuel",
+     "display": "Refuel",
+     "signature": "float Refuel(float Liters)",
+     "pure": false,
+     "doc": "Adds fuel, returns the accepted amount in liters. Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "SetFuelLiters",
+     "display": "Set Fuel Liters",
+     "signature": "void SetFuelLiters(float Liters)",
+     "pure": false,
+     "doc": "Sets the fill level. Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "TryStartSource",
+     "display": "Try Start Source",
+     "signature": "bool TryStartSource()",
+     "pure": false,
+     "doc": "Starts the source if there is fuel. Use this instead of calling SetRunning on the source. Server only. Returns false for an empty tank.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetFuelLiters",
+     "display": "Get Fuel Liters",
+     "signature": "float GetFuelLiters() const",
+     "pure": true,
+     "doc": "Fuel in liters (replicated in steps of 0.1 L).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetFillFraction",
+     "display": "Get Fill Fraction",
+     "signature": "float GetFillFraction() const",
+     "pure": true,
+     "doc": "Fill level between 0 and 1.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetSecondsRemaining",
+     "display": "Get Seconds Remaining",
+     "signature": "float GetSecondsRemaining() const",
+     "pure": true,
+     "doc": "Estimated seconds of running time left at the current load, or a negative value if the source does not burn fuel right now.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetCurrentLitersPerHour",
+     "display": "Get Current Liters Per Hour",
+     "signature": "float GetCurrentLitersPerHour() const",
+     "pure": true,
+     "doc": "Current consumption in liters per hour (before TimeScale). Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "IsLow",
+     "display": "Is Low",
+     "signature": "bool IsLow() const",
+     "pure": true,
+     "doc": "True if the fill level is below the warning threshold.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetSource",
+     "display": "Get Source",
+     "signature": "UVWVSourceComponent* GetSource() const",
+     "pure": true,
+     "doc": "The power source this tank feeds.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnFuelLow",
+     "display": "On Fuel Low",
+     "ctype": "FVWVFuelEvent",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on the server and clients when the fuel falls below the warning threshold."
+    },
+    {
+     "type": "event",
+     "name": "OnFuelEmpty",
+     "display": "On Fuel Empty",
+     "ctype": "FVWVFuelEvent",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on the server and clients when the tank runs empty."
+    },
+    {
+     "type": "event",
+     "name": "OnRefueled",
+     "display": "On Refueled",
+     "ctype": "FVWVFuelEvent",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on the server and clients when fuel is added."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVFuelTankComponent.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "UVWVGridSubsystem",
@@ -1124,7 +3202,218 @@
     }
    ],
    "kind": "class",
-   "file": "VWVGridSubsystem.h"
+   "file": "VWVGridSubsystem.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "UVWVInteractableComponent",
+   "parent": "USceneComponent",
+   "display": "Voltweave Interactable",
+   "doc": "Makes part of a device usable by players: a lever, a button, a valve. Place it where the player should aim and pick what it does. The player's interactor component finds it, the server checks reach and rules and then applies the action to the device's Voltweave component, so it works in multiplayer without extra code. Everything else (lever animation, sound) hooks into OnInteracted, which fires on the server and on every client.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Kind",
+     "display": "Kind",
+     "ctype": "EVWVInteractionKind",
+     "default": "EVWVInteractionKind::ToggleSwitch",
+     "category": "Interaction",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "What this interactable does."
+    },
+    {
+     "type": "property",
+     "name": "TargetName",
+     "display": "Target Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Interaction",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Name of the component it acts on. Leave empty to use the first suitable component of the Actor."
+    },
+    {
+     "type": "property",
+     "name": "DisplayName",
+     "display": "Display Name",
+     "ctype": "FText",
+     "default": "",
+     "category": "Interaction",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Name shown to the player. The prompt adds the action, e.g. \"Main breaker: Reset\"."
+    },
+    {
+     "type": "property",
+     "name": "ReachCm",
+     "display": "Reach Cm",
+     "ctype": "float",
+     "default": "250.f",
+     "category": "Interaction",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How far from the player this can be used."
+    },
+    {
+     "type": "property",
+     "name": "RepairPerUse",
+     "display": "Repair Per Use",
+     "ctype": "float",
+     "default": "25.f",
+     "category": "Interaction",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Health restored per use, for the Repair kind."
+    },
+    {
+     "type": "property",
+     "name": "FuelLitersPerUse",
+     "display": "Fuel Liters Per Use",
+     "ctype": "float",
+     "default": "10.f",
+     "category": "Interaction",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Liters poured per use, for the Refuel kind."
+    },
+    {
+     "type": "property",
+     "name": "bInteractionEnabled",
+     "display": "Interaction Enabled",
+     "ctype": "bool",
+     "default": "true",
+     "category": "Interaction",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "A disabled interactable is skipped by the interactor."
+    },
+    {
+     "type": "function",
+     "name": "GetActionText",
+     "display": "Get Action Text",
+     "signature": "FText GetActionText() const",
+     "pure": true,
+     "doc": "Text of the action that would happen now, e.g. \"Switch off\". Works on clients.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetPromptText",
+     "display": "Get Prompt Text",
+     "signature": "FText GetPromptText() const",
+     "pure": true,
+     "doc": "Display name plus action, ready for a HUD prompt.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "CanInteract",
+     "display": "Can Interact",
+     "signature": "bool CanInteract(AController* Instigator) const",
+     "pure": false,
+     "doc": "Extra gate for your own rules (needs a key, an item, a skill). Override in a Blueprint child component. Server only.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnInteracted",
+     "display": "On Interacted",
+     "ctype": "FVWVInteracted",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on the server and on all clients after a successful interaction."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVInteraction.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVInteractorComponent",
+   "parent": "UActorComponent",
+   "display": "Voltweave Interactor",
+   "doc": "Lets a player use interactables. Add it to the PlayerController. Call FindInteractable every frame (or on a timer) with the camera location and direction to show a prompt, and Interact when the player presses the button.",
+   "members": [
+    {
+     "type": "function",
+     "name": "FindInteractable",
+     "display": "Find Interactable",
+     "signature": "UVWVInteractableComponent* FindInteractable(const FVector& Origin, const FVector& Direction, float MaxDistanceCm = 300.f, float MaxAngleDegrees = 8.f) const",
+     "pure": false,
+     "doc": "Finds the interactable the player aims at.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "Interact",
+     "display": "Interact",
+     "signature": "void Interact(UVWVInteractableComponent* Interactable)",
+     "pure": false,
+     "doc": "Asks the server to use an interactable.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnInteractionRejected",
+     "display": "On Interaction Rejected",
+     "ctype": "FVWVInteractionRejected",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires for the player when the server refused an interaction."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVInteraction.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVLogicGateComponent",
+   "parent": "UVWVSignalComponent",
+   "display": "Voltweave Logic Gate",
+   "doc": "Combines other signals: \"pump runs when the tank is low AND the generator is on\". Inputs are timers, sensors or other gates.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Gate",
+     "display": "Gate",
+     "ctype": "EVWVGateType",
+     "default": "EVWVGateType::And",
+     "category": "Logic",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Inputs",
+     "display": "Inputs",
+     "ctype": "TArray<FVWVComponentRef>",
+     "default": "",
+     "category": "Logic",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The signals combined by the gate (Not uses the first one)."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "UVWVNodeComponent",
@@ -1311,7 +3600,120 @@
     }
    ],
    "kind": "class",
-   "file": "VWVNodeComponent.h"
+   "file": "VWVNodeComponent.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "UVWVPanelComponent",
+   "parent": "UActorComponent",
+   "display": "Voltweave Panel",
+   "doc": "Collects the readings a control panel shows: the network totals of the node it watches, the node's own state, and the charge and fuel level of the same Actor. It works on the server and on clients and fires OnPanelUpdated only when a reading changed, so screens, gauges and lamps (UMG, materials, meshes) just bind to it. The network totals reach clients through the grid snapshot, which is cheap and bounded.",
+   "members": [
+    {
+     "type": "property",
+     "name": "NodeName",
+     "display": "Node Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Panel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The node whose network the panel shows. Leave empty to use the first node of the Actor."
+    },
+    {
+     "type": "property",
+     "name": "UpdateInterval",
+     "display": "Update Interval",
+     "ctype": "float",
+     "default": "0.2f",
+     "category": "Panel",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How often the readings are compared, in seconds."
+    },
+    {
+     "type": "function",
+     "name": "GetData",
+     "display": "Get Data",
+     "signature": "FVWVPanelData GetData() const",
+     "pure": true,
+     "doc": "The current readings.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "Refresh",
+     "display": "Refresh",
+     "signature": "void Refresh()",
+     "pure": false,
+     "doc": "Reads the sources again right now.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnPanelUpdated",
+     "display": "On Panel Updated",
+     "ctype": "FVWVPanelUpdated",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on server and clients when any reading changed."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVPanelComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVPersistentIdComponent",
+   "parent": "UActorComponent",
+   "display": "Voltweave Persistent Id",
+   "doc": "Gives an Actor a stable identity for saving. Add it to every device whose state should survive a save and load. Devices placed in the level get their Id automatically in the editor; devices spawned while playing (see the builder component) get one when they are created. Without this component the Actor's name is used, which is stable for level devices but not for spawned ones.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Id",
+     "display": "Id",
+     "ctype": "FGuid",
+     "default": "",
+     "category": "Persistence",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Stable identifier of the device. Assigned automatically; do not copy it between devices."
+    },
+    {
+     "type": "property",
+     "name": "bRuntimeSpawned",
+     "display": "Runtime Spawned",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Persistence",
+     "editable": false,
+     "readonly_runtime": true,
+     "config": false,
+     "doc": "True for devices that were spawned while the game was running: the loader recreates them from SpawnClass."
+    },
+    {
+     "type": "property",
+     "name": "SpawnClass",
+     "display": "Spawn Class",
+     "ctype": "TSoftClassPtr<AActor>",
+     "default": "",
+     "category": "Persistence",
+     "editable": false,
+     "readonly_runtime": true,
+     "config": false,
+     "doc": "Class used to recreate a runtime spawned device."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "UVWVProtectionComponent",
@@ -1534,7 +3936,74 @@
     }
    ],
    "kind": "class",
-   "file": "VWVProtectionComponent.h"
+   "file": "VWVProtectionComponent.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "UVWVSaveGame",
+   "parent": "USaveGame",
+   "display": null,
+   "doc": "The save game object written to a slot.",
+   "members": [],
+   "kind": "class",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVSaveSubsystem",
+   "parent": "UWorldSubsystem",
+   "display": null,
+   "doc": "Saves and restores the electrical state of a world: device settings, fuel, battery charge, protection states, the wiring (designer connections and player built wires with their routes) and devices that players placed while playing. Server (or single player) only. Use it with your own save system through Capture/Restore, or with the slot functions for a quick start. It does not save anything but Voltweave state; positions of ordinary Actors stay with your save game.",
+   "members": [
+    {
+     "type": "function",
+     "name": "CaptureWorld",
+     "display": "Capture World",
+     "signature": "bool CaptureWorld(FVWVSaveData& OutData) const",
+     "pure": false,
+     "doc": "Reads the current state of all Voltweave devices of the world.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "RestoreWorld",
+     "display": "Restore World",
+     "signature": "FVWVRestoreReport RestoreWorld(const FVWVSaveData& Data)",
+     "pure": false,
+     "doc": "Applies saved data to the world: recreates placed devices, reconnects everything and restores all settings.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "SaveToSlot",
+     "display": "Save To Slot",
+     "signature": "bool SaveToSlot(const FString& SlotName, int32 UserIndex = 0) const",
+     "pure": false,
+     "doc": "Captures the world and writes it to a save slot.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "LoadFromSlot",
+     "display": "Load From Slot",
+     "signature": "FVWVRestoreReport LoadFromSlot(const FString& SlotName, int32 UserIndex = 0)",
+     "pure": false,
+     "doc": "Reads a save slot and restores the world from it.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetDeviceKey",
+     "display": "Get Device Key",
+     "signature": "static FString GetDeviceKey(const AActor* Device)",
+     "pure": true,
+     "doc": "Stable key of a device Actor as used in the save data.",
+     "static": true
+    }
+   ],
+   "kind": "class",
+   "file": "VWVPersistence.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "UVWVSettings",
@@ -1604,7 +4073,335 @@
     }
    ],
    "kind": "class",
-   "file": "VWVSettings.h"
+   "file": "VWVSettings.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "UVWVSignalComponent",
+   "parent": "UActorComponent",
+   "display": null,
+   "doc": "Base of the automation components (timer, sensor, logic gate). A signal is an on/off output that can drive devices: it closes a switch, starts a generator, switches a consumer, closes a breaker, enables a node or socket. Signals are evaluated a few times per second on the server, never recursively, and a signal that flips too often (a gate wired to its own output) is suspended and reported, so a bad setup can never freeze the game.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Targets",
+     "display": "Targets",
+     "ctype": "TArray<FVWVComponentRef>",
+     "default": "",
+     "category": "Signal",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Devices this signal drives. When the output is on they are \"on\" (closed, running, switched on, enabled), otherwise \"off\"."
+    },
+    {
+     "type": "property",
+     "name": "bInvertOutput",
+     "display": "Invert Output",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Signal",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Inverts the output before it is applied."
+    },
+    {
+     "type": "property",
+     "name": "EvaluationInterval",
+     "display": "Evaluation Interval",
+     "ctype": "float",
+     "default": "0.2f",
+     "category": "Signal",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Seconds between two evaluations."
+    },
+    {
+     "type": "property",
+     "name": "MaxChangesPerSecond",
+     "display": "Max Changes Per Second",
+     "ctype": "int32",
+     "default": "4",
+     "category": "Signal",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "A signal that changes more often than this per second is suspended (protection against feedback loops)."
+    },
+    {
+     "type": "function",
+     "name": "GetOutput",
+     "display": "Get Output",
+     "signature": "bool GetOutput() const",
+     "pure": true,
+     "doc": "The output after inversion. Works on server and clients.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "IsSuspended",
+     "display": "Is Suspended",
+     "signature": "bool IsSuspended() const",
+     "pure": true,
+     "doc": "True if the signal was suspended because it changed too often. Reset with ResumeSignal.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "ResumeSignal",
+     "display": "Resume Signal",
+     "signature": "void ResumeSignal()",
+     "pure": false,
+     "doc": "Lets a suspended signal work again. Server only.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnOutputChanged",
+     "display": "On Output Changed",
+     "ctype": "FVWVSignalChanged",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on server and clients when the output changes."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVSnapshotSubsystem",
+   "parent": "UWorldSubsystem",
+   "display": null,
+   "doc": "Access to the network summaries on server and clients.",
+   "members": [
+    {
+     "type": "function",
+     "name": "GetNetworkSnapshot",
+     "display": "Get Network Snapshot",
+     "signature": "bool GetNetworkSnapshot(int32 NetworkId, FVWVNetworkSnapshot& OutSnapshot) const",
+     "pure": false,
+     "doc": "Summary of a network. On the server it is read from the grid directly, on clients from the replicated snapshot.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetSnapshotForNode",
+     "display": "Get Snapshot For Node",
+     "signature": "bool GetSnapshotForNode(const UVWVNodeComponent* Node, FVWVNetworkSnapshot& OutSnapshot) const",
+     "pure": false,
+     "doc": "Summary of the network a node belongs to.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetAllSnapshots",
+     "display": "Get All Snapshots",
+     "signature": "TArray<FVWVNetworkSnapshot> GetAllSnapshots() const",
+     "pure": false,
+     "doc": "All network summaries.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnSnapshotUpdated",
+     "display": "On Snapshot Updated",
+     "ctype": "FVWVSnapshotUpdated",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on server and clients when any summary changed."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVSnapshot.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVSocketComponent",
+   "parent": "USceneComponent",
+   "display": "Voltweave Socket",
+   "doc": "A place on an Actor where a player can plug in a wire, like a power outlet or a terminal. The socket belongs to one Voltweave node of the same Actor: a wire plugged into the socket connects that node. Place the component where the plug should be; the socket's forward axis (X) is the direction the wire leaves it. The owning Actor must replicate for multiplayer games. Wires and reservations are managed by the server.",
+   "members": [
+    {
+     "type": "property",
+     "name": "DisplayName",
+     "display": "Display Name",
+     "ctype": "FText",
+     "default": "",
+     "category": "Socket",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Name shown to the player (UI prompts)."
+    },
+    {
+     "type": "property",
+     "name": "SocketType",
+     "display": "Socket Type",
+     "ctype": "FName",
+     "default": "TEXT(\"Power\")",
+     "category": "Socket",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Only sockets with the same type can be wired together. Use different names for e.g. \"Power\" and \"Data\"."
+    },
+    {
+     "type": "property",
+     "name": "Direction",
+     "display": "Direction",
+     "ctype": "EVWVSocketDirection",
+     "default": "EVWVSocketDirection::Bidirectional",
+     "category": "Socket",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Direction of power flow. Output sockets only join Input or Bidirectional ones."
+    },
+    {
+     "type": "property",
+     "name": "MaxWires",
+     "display": "Max Wires",
+     "ctype": "int32",
+     "default": "1",
+     "category": "Socket",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How many wires can be plugged in at the same time."
+    },
+    {
+     "type": "property",
+     "name": "NodeName",
+     "display": "Node Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Socket",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Name of the Voltweave node component this socket feeds. Leave empty to use the first node of the Actor."
+    },
+    {
+     "type": "property",
+     "name": "PlugColor",
+     "display": "Plug Color",
+     "ctype": "FLinearColor",
+     "default": "FLinearColor(0.1f, 0.35f, 1.f)",
+     "category": "Socket",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Hint for UI and highlighting: colour of the plug."
+    },
+    {
+     "type": "property",
+     "name": "bSocketEnabled",
+     "display": "Socket Enabled",
+     "ctype": "bool",
+     "default": "true",
+     "category": "Socket",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "A switched off socket refuses new wires. Existing wires stay."
+    },
+    {
+     "type": "function",
+     "name": "GetLinkedNode",
+     "display": "Get Linked Node",
+     "signature": "UVWVNodeComponent* GetLinkedNode() const",
+     "pure": true,
+     "doc": "The node this socket feeds.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetPlugLocation",
+     "display": "Get Plug Location",
+     "signature": "FVector GetPlugLocation() const",
+     "pure": true,
+     "doc": "World location of the plug.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetPlugDirection",
+     "display": "Get Plug Direction",
+     "signature": "FVector GetPlugDirection() const",
+     "pure": true,
+     "doc": "Direction the wire leaves the plug.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetWires",
+     "display": "Get Wires",
+     "signature": "TArray<AVWVWireActor*> GetWires() const",
+     "pure": true,
+     "doc": "Wires plugged into this socket.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetWireCount",
+     "display": "Get Wire Count",
+     "signature": "int32 GetWireCount() const",
+     "pure": true,
+     "doc": "Number of wires plugged in.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetFreeSlots",
+     "display": "Get Free Slots",
+     "signature": "int32 GetFreeSlots() const",
+     "pure": true,
+     "doc": "Slots that are still free (not plugged in and not reserved by a carrying player).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "IsReserved",
+     "display": "Is Reserved",
+     "signature": "bool IsReserved() const",
+     "pure": true,
+     "doc": "True if a player is carrying a wire towards this socket.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "CheckCompatibility",
+     "display": "Check Compatibility",
+     "signature": "EVWVWireResult CheckCompatibility(const UVWVSocketComponent* Other) const",
+     "pure": true,
+     "doc": "Checks whether a wire between this socket and Other would be accepted, ignoring reach and route: both sockets must be valid and enabled, of the same type, with matching directions, belong to different nodes that are not wired yet. Free capacity of Other is checked; this socket is assumed to be the one the player already holds.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnWiresChanged",
+     "display": "On Wires Changed",
+     "ctype": "FVWVSocketWiresChanged",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on server and clients when a wire is plugged in or removed."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVSocketComponent.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "UVWVSourceComponent",
@@ -1740,7 +4537,8 @@
     }
    ],
    "kind": "class",
-   "file": "VWVSourceComponent.h"
+   "file": "VWVSourceComponent.h",
+   "module": "Voltweave"
   },
   {
    "name": "UVWVSwitchComponent",
@@ -1801,7 +4599,651 @@
     }
    ],
    "kind": "class",
-   "file": "VWVSwitchComponent.h"
+   "file": "VWVSwitchComponent.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "UVWVThresholdSensorComponent",
+   "parent": "UVWVSignalComponent",
+   "display": "Voltweave Threshold Sensor",
+   "doc": "Turns a reading into an on/off signal with hysteresis: start a generator when the battery is low, shed loads at a power shortage.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Measure",
+     "display": "Measure",
+     "ctype": "EVWVMeasure",
+     "default": "EVWVMeasure::BatteryCharge",
+     "category": "Sensor",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "OnAbove",
+     "display": "On Above",
+     "ctype": "float",
+     "default": "0.8f",
+     "category": "Sensor",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The output turns on when the reading rises above this value."
+    },
+    {
+     "type": "property",
+     "name": "OffBelow",
+     "display": "Off Below",
+     "ctype": "float",
+     "default": "0.3f",
+     "category": "Sensor",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The output turns off when the reading falls below this value (keep it lower than OnAbove for hysteresis)."
+    },
+    {
+     "type": "property",
+     "name": "NodeName",
+     "display": "Node Name",
+     "ctype": "FName",
+     "default": "",
+     "category": "Sensor",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Node whose network is measured. Leave empty to use the first node of the Actor."
+    },
+    {
+     "type": "function",
+     "name": "GetReading",
+     "display": "Get Reading",
+     "signature": "float GetReading() const",
+     "pure": true,
+     "doc": "The last measured value.",
+     "static": false
+    }
+   ],
+   "kind": "class",
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVTimerComponent",
+   "parent": "UVWVSignalComponent",
+   "display": "Voltweave Timer",
+   "doc": "Time based automation: lights that come on after a delay, doors that close again, a pump that cycles.",
+   "members": [
+    {
+     "type": "property",
+     "name": "Mode",
+     "display": "Mode",
+     "ctype": "EVWVTimerMode",
+     "default": "EVWVTimerMode::Pulse",
+     "category": "Timer",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": ""
+    },
+    {
+     "type": "property",
+     "name": "Delay",
+     "display": "Delay",
+     "ctype": "float",
+     "default": "5.f",
+     "category": "Timer",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Seconds until the output turns on (OnDelay)."
+    },
+    {
+     "type": "property",
+     "name": "Duration",
+     "display": "Duration",
+     "ctype": "float",
+     "default": "5.f",
+     "category": "Timer",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Seconds the output stays on (Pulse)."
+    },
+    {
+     "type": "property",
+     "name": "Period",
+     "display": "Period",
+     "ctype": "float",
+     "default": "3.f",
+     "category": "Timer",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Seconds between toggles (Interval)."
+    },
+    {
+     "type": "property",
+     "name": "bStartOnBeginPlay",
+     "display": "Start On Begin Play",
+     "ctype": "bool",
+     "default": "false",
+     "category": "Timer",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Starts the timer when the game begins."
+    },
+    {
+     "type": "function",
+     "name": "Trigger",
+     "display": "Trigger",
+     "signature": "void Trigger()",
+     "pure": false,
+     "doc": "Starts (or restarts) the timer. Server only.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "ResetTimer",
+     "display": "Reset Timer",
+     "signature": "void ResetTimer()",
+     "pure": false,
+     "doc": "Stops the timer and turns the output off. Server only.",
+     "static": false
+    }
+   ],
+   "kind": "class",
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVWireStyle",
+   "parent": "UPrimaryDataAsset",
+   "display": null,
+   "doc": "Look and limits of a wire. Create one in the Content Browser (Miscellaneous > Data Asset > VWVWireStyle) and hand it to the wiring component or a wire actor. Every setting has a sensible default, so wires also work without a style.",
+   "members": [
+    {
+     "type": "property",
+     "name": "DisplayName",
+     "display": "Display Name",
+     "ctype": "FText",
+     "default": "",
+     "category": "Wire",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Name shown in UI."
+    },
+    {
+     "type": "property",
+     "name": "ThicknessCm",
+     "display": "Thickness Cm",
+     "ctype": "float",
+     "default": "2.2f",
+     "category": "Wire",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Wire diameter in centimeters."
+    },
+    {
+     "type": "property",
+     "name": "MaxLengthCm",
+     "display": "Max Length Cm",
+     "ctype": "float",
+     "default": "2500.f",
+     "category": "Wire",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Longest wire a player can build with this style."
+    },
+    {
+     "type": "property",
+     "name": "LiveColor",
+     "display": "Live Color",
+     "ctype": "FLinearColor",
+     "default": "FLinearColor(0.1f, 0.9f, 0.3f)",
+     "category": "Wire|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Colour while power flows through the wire."
+    },
+    {
+     "type": "property",
+     "name": "DeadColor",
+     "display": "Dead Color",
+     "ctype": "FLinearColor",
+     "default": "FLinearColor(0.02f, 0.02f, 0.025f)",
+     "category": "Wire|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Colour of the insulation while the wire is dead."
+    },
+    {
+     "type": "property",
+     "name": "Material",
+     "display": "Material",
+     "ctype": "TObjectPtr<UMaterialInterface>",
+     "default": "",
+     "category": "Wire|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Material of the wire. It should expose the vector parameters \"Color\" and \"Emissive\". A plain engine material is used when empty."
+    },
+    {
+     "type": "property",
+     "name": "SegmentMesh",
+     "display": "Segment Mesh",
+     "ctype": "TObjectPtr<UStaticMesh>",
+     "default": "",
+     "category": "Wire|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Mesh of one wire segment. It is bent along the route. Uses the engine cylinder when empty."
+    },
+    {
+     "type": "property",
+     "name": "SegmentForwardAxis",
+     "display": "Segment Forward Axis",
+     "ctype": "int32",
+     "default": "2",
+     "category": "Wire|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Axis of the segment mesh that runs along its length (0 = X, 1 = Y, 2 = Z). The engine cylinder runs along Z."
+    },
+    {
+     "type": "property",
+     "name": "SegmentMeshDiameterCm",
+     "display": "Segment Mesh Diameter Cm",
+     "ctype": "float",
+     "default": "100.f",
+     "category": "Wire|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Diameter of the segment mesh in centimeters; the wire is scaled so its thickness matches ThicknessCm."
+    },
+    {
+     "type": "property",
+     "name": "HangingSag",
+     "display": "Hanging Sag",
+     "ctype": "float",
+     "default": "0.04f",
+     "category": "Wire|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How far a wire without waypoints (hanging between two sockets) sags, as a fraction of its length."
+    },
+    {
+     "type": "property",
+     "name": "PlugLeadCm",
+     "display": "Plug Lead Cm",
+     "ctype": "float",
+     "default": "10.f",
+     "category": "Wire|Look",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Distance the wire leaves a plug straight before it bends, in centimeters."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVWireStyle.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVWiringComponent",
+   "parent": "UActorComponent",
+   "display": "Voltweave Wiring",
+   "doc": "Lets a player pull wires between sockets. Add it to the PlayerController (recommended) or to the Pawn. Two ways to wire, both validated on the server: - Carry mode: BeginWiring on a socket, AddWaypoint to bend the wire around obstacles, CommitWiring on a second socket. The wire the player has left shrinks with every waypoint; the player can undo waypoints or cancel. - Two-point mode: PlaceWire connects two sockets at once, for building games where the player picks both ends in a menu. PickUpWireEnd unplugs one end of a finished wire and carries it on (rewiring), RemoveWire deletes a wire. The component has no input of its own: call these functions from your input handling (Enhanced Input, legacy input, UI). Every request is a server RPC; nothing changes on the client until the server accepted it.",
+   "members": [
+    {
+     "type": "property",
+     "name": "DefaultStyle",
+     "display": "Default Style",
+     "ctype": "TObjectPtr<UVWVWireStyle>",
+     "default": "",
+     "category": "Wiring",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Style used when a request does not name one."
+    },
+    {
+     "type": "property",
+     "name": "ReachDistanceCm",
+     "display": "Reach Distance Cm",
+     "ctype": "float",
+     "default": "350.f",
+     "category": "Wiring",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How far the player may stand from a plug to pick it up or plug into it."
+    },
+    {
+     "type": "property",
+     "name": "WaypointDistanceCm",
+     "display": "Waypoint Distance Cm",
+     "ctype": "float",
+     "default": "700.f",
+     "category": "Wiring",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "How far from the player a waypoint may be placed."
+    },
+    {
+     "type": "property",
+     "name": "PlacementReachCm",
+     "display": "Placement Reach Cm",
+     "ctype": "float",
+     "default": "2500.f",
+     "category": "Wiring",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "In two-point mode the player must be within this distance of one of the two plugs."
+    },
+    {
+     "type": "property",
+     "name": "TetherSlackCm",
+     "display": "Tether Slack Cm",
+     "ctype": "float",
+     "default": "120.f",
+     "category": "Wiring",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "The carried wire breaks off when the player is this much farther away than the wire is long."
+    },
+    {
+     "type": "property",
+     "name": "ObstructionChannel",
+     "display": "Obstruction Channel",
+     "ctype": "TEnumAsByte<ECollisionChannel>",
+     "default": "ECC_Visibility",
+     "category": "Wiring",
+     "editable": true,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Collision channel the wire must not pass through."
+    },
+    {
+     "type": "function",
+     "name": "BeginWiring",
+     "display": "Begin Wiring",
+     "signature": "void BeginWiring(UVWVSocketComponent* Socket, UVWVWireStyle* Style = nullptr)",
+     "pure": false,
+     "doc": "Picks up a wire at a socket and starts carrying it.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "AddWaypoint",
+     "display": "Add Waypoint",
+     "signature": "void AddWaypoint(FVector Location)",
+     "pure": false,
+     "doc": "Bends the carried wire around something: adds a waypoint at the location.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "RemoveLastWaypoint",
+     "display": "Remove Last Waypoint",
+     "signature": "void RemoveLastWaypoint()",
+     "pure": false,
+     "doc": "Takes back the last waypoint.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "CommitWiring",
+     "display": "Commit Wiring",
+     "signature": "void CommitWiring(UVWVSocketComponent* Target)",
+     "pure": false,
+     "doc": "Plugs the carried wire into a socket and connects the two nodes.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "CancelWiring",
+     "display": "Cancel Wiring",
+     "signature": "void CancelWiring()",
+     "pure": false,
+     "doc": "Drops the carried wire.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "PlaceWire",
+     "display": "Place Wire",
+     "signature": "void PlaceWire(UVWVSocketComponent* SocketA, UVWVSocketComponent* SocketB, const TArray<FVector>& Waypoints, UVWVWireStyle* Style = nullptr)",
+     "pure": false,
+     "doc": "Two-point mode: connects two sockets at once along the optional waypoints.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "PickUpWireEnd",
+     "display": "Pick Up Wire End",
+     "signature": "void PickUpWireEnd(AVWVWireActor* Wire, UVWVSocketComponent* EndSocket)",
+     "pure": false,
+     "doc": "Unplugs one end of a finished wire and carries it on, keeping the route laid so far.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "RemoveWire",
+     "display": "Remove Wire",
+     "signature": "void RemoveWire(AVWVWireActor* Wire)",
+     "pure": false,
+     "doc": "Removes a finished wire.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "IsWiring",
+     "display": "Is Wiring",
+     "signature": "bool IsWiring() const",
+     "pure": true,
+     "doc": "True while the player carries a wire.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetSession",
+     "display": "Get Session",
+     "signature": "const FVWVWiringSession& GetSession() const",
+     "pure": true,
+     "doc": "The carried wire.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetRemainingLengthCm",
+     "display": "Get Remaining Length Cm",
+     "signature": "float GetRemainingLengthCm(const FVector& HandLocation) const",
+     "pure": true,
+     "doc": "Wire left, in centimeters, if the free end is at HandLocation (negative: too far).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetTipLocation",
+     "display": "Get Tip Location",
+     "signature": "FVector GetTipLocation() const",
+     "pure": true,
+     "doc": "The point where the carried wire currently ends: the last waypoint or the lead of the source plug.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "FindTargetSocket",
+     "display": "Find Target Socket",
+     "signature": "UVWVSocketComponent* FindTargetSocket(const FVector& Origin, const FVector& Direction, float MaxDistanceCm = 400.f, float MaxAngleDegrees = 10.f) const",
+     "pure": false,
+     "doc": "Finds the socket the player aims at. While carrying a wire only sockets the wire could connect to are found.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "EvaluateCommit",
+     "display": "Evaluate Commit",
+     "signature": "EVWVWireResult EvaluateCommit(UVWVSocketComponent* Target) const",
+     "pure": false,
+     "doc": "Checks the carried wire against a target without changing anything (same rules as the server). Use it to colour a preview.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "UpdatePreview",
+     "display": "Update Preview",
+     "signature": "void UpdatePreview(const FVector& HandLocation, UVWVSocketComponent* HoverSocket = nullptr)",
+     "pure": false,
+     "doc": "Draws the carried wire as a local, unreplicated preview from the source plug over the waypoints to HandLocation or, with a HoverSocket, to that plug. The preview is blue while valid and red otherwise. Call it every frame while carrying.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "ClearPreview",
+     "display": "Clear Preview",
+     "signature": "void ClearPreview()",
+     "pure": false,
+     "doc": "Removes the preview. Done automatically when the session ends.",
+     "static": false
+    },
+    {
+     "type": "event",
+     "name": "OnWiringStarted",
+     "display": "On Wiring Started",
+     "ctype": "FVWVWiringStarted",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires for the player when a wire was picked up."
+    },
+    {
+     "type": "event",
+     "name": "OnWiringEnded",
+     "display": "On Wiring Ended",
+     "ctype": "FVWVWiringEnded",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires for the player when the carried wire is gone: connected, cancelled, torn off..."
+    },
+    {
+     "type": "event",
+     "name": "OnWiringChanged",
+     "display": "On Wiring Changed",
+     "ctype": "FVWVWiringChanged",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires when waypoints or the used length changed."
+    },
+    {
+     "type": "event",
+     "name": "OnWireRejected",
+     "display": "On Wire Rejected",
+     "ctype": "FVWVWireRejected",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires for the player when the server refused a request. Show the reason in your UI."
+    },
+    {
+     "type": "event",
+     "name": "OnWireBuilt",
+     "display": "On Wire Built",
+     "ctype": "FVWVWireBuilt",
+     "default": "",
+     "category": "Voltweave|Events",
+     "editable": false,
+     "readonly_runtime": false,
+     "config": false,
+     "doc": "Fires on the server when a player built a wire."
+    }
+   ],
+   "kind": "class",
+   "file": "VWVWiringComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "UVWVWiringSubsystem",
+   "parent": "UWorldSubsystem",
+   "display": null,
+   "doc": "Keeps track of every socket and wire of a world and answers \"what is the player aiming at?\". Sockets and wires register themselves; you never create or call anything to keep it up to date.",
+   "members": [
+    {
+     "type": "function",
+     "name": "GetSockets",
+     "display": "Get Sockets",
+     "signature": "TArray<UVWVSocketComponent*> GetSockets() const",
+     "pure": false,
+     "doc": "All sockets of this world.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "GetWires",
+     "display": "Get Wires",
+     "signature": "TArray<AVWVWireActor*> GetWires() const",
+     "pure": false,
+     "doc": "All finished wires of this world (not previews).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "FindBestSocket",
+     "display": "Find Best Socket",
+     "signature": "UVWVSocketComponent* FindBestSocket(const FVector& Origin, const FVector& Direction, float MaxDistanceCm = 400.f, float MaxAngleDegrees = 10.f, const UVWVSocketComponent* CompatibleWith = nullptr, bool bRequireLineOfSight = true, const AActor* IgnoredActor = nullptr) const",
+     "pure": false,
+     "doc": "Finds the socket the player is aiming at: the one closest to the aim ray inside the cone. @param CompatibleWith If set, only sockets that could be wired to this socket are returned. @param bRequireLineOfSight If true, sockets hidden behind geometry are skipped. @param IgnoredActor Actor that never blocks the line of sight (the player).",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "FindWireNear",
+     "display": "Find Wire Near",
+     "signature": "AVWVWireActor* FindWireNear(const FVector& Point, float MaxDistanceCm = 30.f) const",
+     "pure": false,
+     "doc": "Finds the wire closest to a point, e.g. the end of the aim ray. Returns null if none is within MaxDistanceCm.",
+     "static": false
+    },
+    {
+     "type": "function",
+     "name": "FindBestInteractable",
+     "display": "Find Best Interactable",
+     "signature": "UVWVInteractableComponent* FindBestInteractable(const FVector& Origin, const FVector& Direction, float MaxDistanceCm = 300.f, float MaxAngleDegrees = 8.f, const AActor* IgnoredActor = nullptr) const",
+     "pure": false,
+     "doc": "Finds the interactable the player aims at: the one closest to the aim ray inside the cone and in line of sight.",
+     "static": false
+    }
+   ],
+   "kind": "class",
+   "file": "VWVWiringSubsystem.h",
+   "module": "VoltweaveGameplay"
   }
  ],
  "enums": [
@@ -1819,7 +5261,8 @@
     }
    ],
    "kind": "enum",
-   "file": "VWVTypes.h"
+   "file": "VWVTypes.h",
+   "module": "Voltweave"
   },
   {
    "name": "EVWVBatteryState",
@@ -1847,7 +5290,8 @@
     }
    ],
    "kind": "enum",
-   "file": "VWVTypes.h"
+   "file": "VWVTypes.h",
+   "module": "Voltweave"
   },
   {
    "name": "EVWVConsumerState",
@@ -1871,7 +5315,50 @@
     }
    ],
    "kind": "enum",
-   "file": "VWVTypes.h"
+   "file": "VWVTypes.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "EVWVEnvironmentKind",
+   "doc": "What drives an environment powered source.",
+   "values": [
+    {
+     "name": "Solar",
+     "doc": "Sunlight: follows a day and night cycle, reduced by clouds."
+    },
+    {
+     "name": "Wind",
+     "doc": "Wind: a slowly changing breeze with gusts."
+    },
+    {
+     "name": "Custom",
+     "doc": "Only the environment provider decides."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVEnvironmentSource.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "EVWVFaultEffect",
+   "doc": "What a damaged device does while it is faulted.",
+   "values": [
+    {
+     "name": "DisableDevice",
+     "doc": "The device stops conducting, like a cut wire."
+    },
+    {
+     "name": "ReduceOutput",
+     "doc": "A power source keeps running at a reduced output (see ReducedOutputScale)."
+    },
+    {
+     "name": "EventsOnly",
+     "doc": "Nothing happens electrically: use the events for your own effects."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVFaultComponent.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "EVWVFeedbackPreset",
@@ -1891,7 +5378,33 @@
     }
    ],
    "kind": "enum",
-   "file": "VWVFeedbackComponent.h"
+   "file": "VWVFeedbackComponent.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "EVWVGateType",
+   "doc": "How a logic gate combines its inputs.",
+   "values": [
+    {
+     "name": "And",
+     "doc": ""
+    },
+    {
+     "name": "Or",
+     "doc": ""
+    },
+    {
+     "name": "Not",
+     "doc": ""
+    },
+    {
+     "name": "Xor",
+     "doc": ""
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "EVWVIndicatorState",
@@ -1915,7 +5428,78 @@
     }
    ],
    "kind": "enum",
-   "file": "VWVTypes.h"
+   "file": "VWVTypes.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "EVWVInteractionKind",
+   "doc": "What an interactable does to the device it belongs to.",
+   "values": [
+    {
+     "name": "ToggleSwitch",
+     "doc": "Opens or closes a Voltweave switch."
+    },
+    {
+     "name": "ToggleBreaker",
+     "doc": "Opens a closed breaker, closes an open or tripped one, replaces a blown fuse."
+    },
+    {
+     "name": "ResetProtection",
+     "doc": "Only brings a tripped breaker or blown fuse back (never switches it off)."
+    },
+    {
+     "name": "ToggleSource",
+     "doc": "Starts or stops a power source (a generator with a fuel tank refuses to start while it is empty)."
+    },
+    {
+     "name": "ToggleConsumer",
+     "doc": "Switches a consumer on or off."
+    },
+    {
+     "name": "Refuel",
+     "doc": "Pours fuel into the device's fuel tank."
+    },
+    {
+     "name": "Repair",
+     "doc": "Adds health to the device's fault component; a faulted device works again once repaired far enough."
+    },
+    {
+     "name": "Custom",
+     "doc": "Does nothing by itself: use the events for your own gameplay."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVInteraction.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "EVWVMeasure",
+   "doc": "What a sensor measures.",
+   "values": [
+    {
+     "name": "NetworkLoad",
+     "doc": "Delivered watts relative to the supply of the node's network (0..1)."
+    },
+    {
+     "name": "NetworkSurplusWatts",
+     "doc": "Supply minus demand of the network in watts (negative: shortage)."
+    },
+    {
+     "name": "BatteryCharge",
+     "doc": "Charge of the first battery on the sensor's Actor (0..1)."
+    },
+    {
+     "name": "FuelLevel",
+     "doc": "Fill level of the first fuel tank on the sensor's Actor (0..1)."
+    },
+    {
+     "name": "Energized",
+     "doc": "1 while the node is energized, otherwise 0."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "EVWVNetworkState",
@@ -1939,7 +5523,29 @@
     }
    ],
    "kind": "enum",
-   "file": "VWVTypes.h"
+   "file": "VWVTypes.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "EVWVPartMotion",
+   "doc": "How a moving part of a device moves (see AVWVDevice::PosePart).",
+   "values": [
+    {
+     "name": "Spin",
+     "doc": "Turns around an axis without limit (fan blades, rotors). Value = angle in degrees."
+    },
+    {
+     "name": "Needle",
+     "doc": "Swings between two angles around an axis (gauge needles). Value = 0..1."
+    },
+    {
+     "name": "Slide",
+     "doc": "Slides along a direction (door leaves). Value = 0..1 of the travel."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVDevices.h",
+   "module": "VoltweaveGameplay"
   },
   {
    "name": "EVWVProtectionKind",
@@ -1955,7 +5561,8 @@
     }
    ],
    "kind": "enum",
-   "file": "VWVTypes.h"
+   "file": "VWVTypes.h",
+   "module": "Voltweave"
   },
   {
    "name": "EVWVProtectionState",
@@ -1979,7 +5586,172 @@
     }
    ],
    "kind": "enum",
-   "file": "VWVTypes.h"
+   "file": "VWVTypes.h",
+   "module": "Voltweave"
+  },
+  {
+   "name": "EVWVSocketDirection",
+   "doc": "Which way power is meant to flow through a socket. A wire needs two compatible ends.",
+   "values": [
+    {
+     "name": "Bidirectional",
+     "doc": "Accepts a wire to any other socket (default)."
+    },
+    {
+     "name": "Output",
+     "doc": "Feeds power out, e.g. a generator outlet. Connects to an Input or Bidirectional socket."
+    },
+    {
+     "name": "Input",
+     "doc": "Takes power in, e.g. a machine's inlet. Connects to an Output or Bidirectional socket."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVGameplayTypes.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "EVWVTimerMode",
+   "doc": "What a timer does when it is triggered.",
+   "values": [
+    {
+     "name": "OnDelay",
+     "doc": "The output turns on after Delay seconds and stays on until the timer is reset."
+    },
+    {
+     "name": "Pulse",
+     "doc": "The output is on for Duration seconds after the trigger, then off."
+    },
+    {
+     "name": "Interval",
+     "doc": "The output toggles every Period seconds while the timer runs."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "EVWVWireResult",
+   "doc": "Outcome of a wiring request. Everything except Ok is a rejection, reported to the requesting player.",
+   "values": [
+    {
+     "name": "Ok",
+     "doc": ""
+    },
+    {
+     "name": "NoAuthority",
+     "doc": "Called on a machine that is not allowed to change the grid."
+    },
+    {
+     "name": "InvalidSocket",
+     "doc": "The socket is missing, destroyed or not linked to a Voltweave node."
+    },
+    {
+     "name": "SocketDisabled",
+     "doc": "The socket is switched off."
+    },
+    {
+     "name": "SocketBusy",
+     "doc": "The socket has no free slot (a wire is attached or another player is carrying one to it)."
+    },
+    {
+     "name": "Incompatible",
+     "doc": "The two sockets have a different type or two outputs/inputs would be joined."
+    },
+    {
+     "name": "SameNode",
+     "doc": "Both ends belong to the same node."
+    },
+    {
+     "name": "AlreadyConnected",
+     "doc": "The two nodes are already wired together."
+    },
+    {
+     "name": "OutOfReach",
+     "doc": "The player is too far away from the socket or the point."
+    },
+    {
+     "name": "SessionActive",
+     "doc": "The player already carries a wire."
+    },
+    {
+     "name": "NoSession",
+     "doc": "The player does not carry a wire."
+    },
+    {
+     "name": "TooManyWaypoints",
+     "doc": "The route has too many waypoints."
+    },
+    {
+     "name": "TooLong",
+     "doc": "The route is longer than the wire the player has."
+    },
+    {
+     "name": "Blocked",
+     "doc": "Something solid is in the way of the wire."
+    },
+    {
+     "name": "InvalidWaypoint",
+     "doc": "The point is not a valid location."
+    },
+    {
+     "name": "NoWire",
+     "doc": "The wire does not exist any more."
+    },
+    {
+     "name": "NotEnoughWire",
+     "doc": "The wire inventory cannot provide that much wire."
+    },
+    {
+     "name": "Destroyed",
+     "doc": "The request referenced something that was destroyed in the meantime."
+    },
+    {
+     "name": "NotAllowed",
+     "doc": "The device class is not on the builder's allow list."
+    },
+    {
+     "name": "LimitReached",
+     "doc": "The player reached the placement limit."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVGameplayTypes.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "name": "EVWVWiringEndReason",
+   "doc": "Why a wiring session (a wire carried by a player) ended.",
+   "values": [
+    {
+     "name": "Committed",
+     "doc": "The wire was connected to its target."
+    },
+    {
+     "name": "Cancelled",
+     "doc": "The player cancelled."
+    },
+    {
+     "name": "PlayerLeft",
+     "doc": "The player or pawn left the game or was destroyed while carrying the wire."
+    },
+    {
+     "name": "SourceDestroyed",
+     "doc": "The socket the wire came from was destroyed."
+    },
+    {
+     "name": "TetherBroken",
+     "doc": "The player moved further away than the wire is long."
+    },
+    {
+     "name": "Replaced",
+     "doc": "A new request replaced the session."
+    }
+   ],
+   "kind": "enum",
+   "file": "VWVGameplayTypes.h",
+   "module": "VoltweaveGameplay"
   }
  ],
  "delegates": [
@@ -1992,13 +5764,15 @@
     "EVWVNetworkState",
     "PreviousState"
    ],
-   "file": "VWVGridSubsystem.h"
+   "file": "VWVGridSubsystem.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
    "name": "FVWVGridSolved",
    "params": [],
-   "file": "VWVGridSubsystem.h"
+   "file": "VWVGridSubsystem.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2011,7 +5785,8 @@
     "EVWVBatteryState",
     "OldState"
    ],
-   "file": "VWVBatteryComponent.h"
+   "file": "VWVBatteryComponent.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2024,7 +5799,8 @@
     "EVWVConsumerState",
     "OldState"
    ],
-   "file": "VWVConsumerComponent.h"
+   "file": "VWVConsumerComponent.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2035,7 +5811,8 @@
     "float",
     "Satisfaction"
    ],
-   "file": "VWVConsumerComponent.h"
+   "file": "VWVConsumerComponent.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2046,7 +5823,8 @@
     "bool",
     "bEnergized"
    ],
-   "file": "VWVNodeComponent.h"
+   "file": "VWVNodeComponent.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2059,7 +5837,8 @@
     "EVWVProtectionState",
     "OldState"
    ],
-   "file": "VWVProtectionComponent.h"
+   "file": "VWVProtectionComponent.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2068,7 +5847,8 @@
     "UVWVProtectionComponent*",
     "Device"
    ],
-   "file": "VWVProtectionComponent.h"
+   "file": "VWVProtectionComponent.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2079,7 +5859,8 @@
     "bool",
     "bRunning"
    ],
-   "file": "VWVSourceComponent.h"
+   "file": "VWVSourceComponent.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2090,7 +5871,8 @@
     "float",
     "OutputWatts"
    ],
-   "file": "VWVSourceComponent.h"
+   "file": "VWVSourceComponent.h",
+   "module": "Voltweave"
   },
   {
    "kind": "delegate",
@@ -2101,7 +5883,186 @@
     "bool",
     "bClosed"
    ],
-   "file": "VWVSwitchComponent.h"
+   "file": "VWVSwitchComponent.h",
+   "module": "Voltweave"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVSignalChanged",
+   "params": [
+    "UVWVSignalComponent*",
+    "Signal",
+    "bool",
+    "bOutput"
+   ],
+   "file": "VWVAutomation.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVDevicePlaced",
+   "params": [
+    "AActor*",
+    "Device",
+    "TSubclassOf<AActor>",
+    "DeviceClass"
+   ],
+   "file": "VWVBuilderComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVDeviceRemoved",
+   "params": [
+    "TSubclassOf<AActor>",
+    "DeviceClass"
+   ],
+   "file": "VWVBuilderComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVPlacementRejected",
+   "params": [
+    "EVWVWireResult",
+    "Reason",
+    "FName",
+    "Operation"
+   ],
+   "file": "VWVBuilderComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVFaultEvent",
+   "params": [
+    "UVWVFaultComponent*",
+    "Fault"
+   ],
+   "file": "VWVFaultComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVFuelEvent",
+   "params": [
+    "UVWVFuelTankComponent*",
+    "Tank"
+   ],
+   "file": "VWVFuelTankComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVInteracted",
+   "params": [
+    "UVWVInteractableComponent*",
+    "Interactable",
+    "AController*",
+    "Instigator"
+   ],
+   "file": "VWVInteraction.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVInteractionRejected",
+   "params": [
+    "EVWVWireResult",
+    "Reason",
+    "UVWVInteractableComponent*",
+    "Interactable"
+   ],
+   "file": "VWVInteraction.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVPanelUpdated",
+   "params": [
+    "const FVWVPanelData&",
+    "Data"
+   ],
+   "file": "VWVPanelComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVSnapshotUpdated",
+   "params": [],
+   "file": "VWVSnapshot.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVSocketWiresChanged",
+   "params": [
+    "UVWVSocketComponent*",
+    "Socket"
+   ],
+   "file": "VWVSocketComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVWireEvent",
+   "params": [
+    "AVWVWireActor*",
+    "Wire"
+   ],
+   "file": "VWVWireActor.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVWiringStarted",
+   "params": [
+    "UVWVSocketComponent*",
+    "Source"
+   ],
+   "file": "VWVWiringComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVWiringEnded",
+   "params": [
+    "EVWVWiringEndReason",
+    "Reason",
+    "AVWVWireActor*",
+    "Wire"
+   ],
+   "file": "VWVWiringComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVWiringChanged",
+   "params": [],
+   "file": "VWVWiringComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVWireRejected",
+   "params": [
+    "EVWVWireResult",
+    "Reason",
+    "FName",
+    "Operation"
+   ],
+   "file": "VWVWiringComponent.h",
+   "module": "VoltweaveGameplay"
+  },
+  {
+   "kind": "delegate",
+   "name": "FVWVWireBuilt",
+   "params": [
+    "AVWVWireActor*",
+    "Wire"
+   ],
+   "file": "VWVWiringComponent.h",
+   "module": "VoltweaveGameplay"
   }
  ]
 }
