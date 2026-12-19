@@ -141,3 +141,12 @@ The live site deploys through GitHub Actions on a push to `main`. Nothing was pu
 | 5 | Old 0.2.0 docs reachable | Built from commit `1548caf` into `/voltweave-docs/0.2/` by the deploy workflow (`tools/build_archive.py`), with a banner and `noindex`. Listed on `docs/archive.md`. |
 | 6 | Six-bay demo not redistributed | `demo-hall.md` removed; mentions reworded; the migration page says it is not distributed any more. |
 | 7 | Real Fab link | `https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145` (found by a public search, not logged in) on the resources page, home page, FAQ, installation and limitations. Trailer, demo build and demo project stay text-only. |
+
+## 12. Trailer link and free demo project without the plugin (2026-12-20)
+
+| Change | Where |
+|---|---|
+| Official trailer linked (`https://youtu.be/0jVh7yb34Qw`, checked: the video exists, titled "Voltweave 2.0 - Modular Power Grid System", channel OkurStudio) | `resources.md`, `demo.md`, `index.md`, `faq.md`, `known-limitations.md` |
+| The demo project zip no longer contains the Voltweave plugin; it uses the plugin installed from Fab. New section "Open the demo project" with the steps (install in the engine or copy into `Plugins`, rebuild, check Edit > Plugins) and the three messages a customer can see | `demo.md`, `resources.md`, `faq.md`, `known-limitations.md`, `getting-started/installation.md`, `release-notes.md` |
+| Demo project size "about 18 MB" became "under 1 MB" | `demo.md`, `resources.md` |
+| The Windows demo and the demo project stay text-only: the Google Drive link supplied for the Windows demo hosts a file named `VoltweaveShowcaseDemo_2.0.0_UE5.8_Project.zip` (18,906,793 bytes), the OLD project zip with the plugin inside, not the Windows build, so it is not linked | `resources.md` |

@@ -4,17 +4,43 @@ The **Voltweave Showcase** is a small first-person game built only from the publ
 
 ![The hall, offline](assets/img/demo/p01_hall_offline.jpg)
 
+Watch the [official trailer on YouTube](https://youtu.be/0jVh7yb34Qw) to see it first.
+
 !!! info "Where to get it"
-    The demo is delivered in two forms: a packaged Windows build you can play at once, and a UE 5.8 project you can open and read. The download links are added to [Get Voltweave](resources.md) when the files are hosted. Until then this page describes the content only.
+    The demo comes in two forms: a packaged Windows build you can play at once, and a UE 5.8 project you can open and read. Both are free. The links are listed on [Get Voltweave](resources.md) as soon as a file is hosted; a file that is not hosted yet is not linked.
+
+!!! warning "The demo project does not contain the plugin"
+    The demo project holds only the showcase game and its map. **The Voltweave plugin is not part of it**: you use the plugin you bought on Fab. See [Open the demo project](#open-the-demo-project).
 
 ## Two ways to run it
 
 | Form | What it is | Needs |
 |---|---|---|
 | **Packaged build** (`VoltweaveShowcase_2.0.0_Win64.zip`, about 378 MB) | A ready game. Unzip and start the executable. | Windows 64-bit |
-| **Demo project** (`VoltweaveShowcaseDemo_2.0.0_UE5.8_Project.zip`, about 18 MB) | A UE 5.8 project that includes the Voltweave plugin and the showcase module. Open it in the editor and read or change everything. | Unreal Engine 5.8, and a C++ toolchain, because the plugin and the showcase compile once on first open |
+| **Demo project** (`VoltweaveShowcaseDemo_2.0.0_UE5.8_Project.zip`, under 1 MB) | A UE 5.8 project with the showcase module and the showcase map. It does not include Voltweave: it uses the plugin you installed from Fab. Open it in the editor and read or change the showcase. | Unreal Engine 5.8, **Voltweave 2.0.x from Fab**, and a C++ toolchain, because the showcase (and the plugin, if you copy it into the project) compile once on first open |
 
-The packaged build is not code signed, so Windows SmartScreen may warn you the first time. Check the file source before you run it.
+The packaged build is a game to play. To build your own game with Voltweave, get the plugin on [Fab](resources.md). The build is not code signed, so Windows SmartScreen may warn you the first time. Check the file source before you run it.
+
+## Open the demo project
+
+The demo project needs the **Voltweave plugin, version 2.0.x**. It is not inside the project zip. Without it the build stops with *Unable to find plugin 'Voltweave'* and the editor reports the plugin as missing on disk.
+
+1. **Get the plugin** on Fab ([Get Voltweave](resources.md)) and add it to your library.
+2. **Install it in one place**, either of these:
+    * **In the engine:** install Voltweave to your Unreal Engine 5.8 from the Epic Games Launcher or the Fab library. The demo project finds it by itself.
+    * **In the project:** copy the plugin folder `Voltweave` (the one that contains `Voltweave.uplugin`) into the demo project, so that `Plugins\Voltweave\Voltweave.uplugin` exists. Do not use both.
+3. **Unzip the demo project** to a folder with a short path, for example `C:\Projects\VoltweaveShowcaseDemo`.
+4. **Open `VoltweaveShowcaseDemo.uproject`.** Choose engine 5.8 and answer **Yes** to *Would you like to rebuild now?*. This needs Visual Studio with the *Game development with C++* workload. The first build takes a few minutes.
+5. **Check Edit > Plugins:** *Voltweave* and *Voltweave Showcase* must be ticked. The project lists both, so they are ticked already. (Voltweave is not enabled by default in a new project; see [Installation](getting-started/installation.md).)
+6. The map `L_Showcase` opens by itself. Press **Play**.
+
+| If you see | It means |
+|---|---|
+| *Unable to find plugin 'Voltweave'* or *Unable to load plugin 'Voltweave' ... missing on disk* | The plugin is not installed. Install it as above. |
+| Build errors that name a Voltweave class or function you cannot find | A different plugin version. The demo project is made for 2.0.x: check *VersionName* in `Voltweave.uplugin`. |
+| The map opens but devices, meshes or sounds are missing | Check that *Voltweave* is ticked in **Edit > Plugins** and that it built without errors. Install the plugin in one place only. |
+
+The same steps are in `README_FIRST.md` inside the project zip.
 
 ## Controls
 
@@ -90,6 +116,7 @@ More in [Known limitations](known-limitations.md).
 
 ## Using the pieces in your own project
 
+* The demo project's own code (the showcase module) is a reference for your game: it uses only public Voltweave classes.
 * The meshes are ordinary static meshes with sensible pivots, UVs and collision. They work without the grid.
 * `M_VWV_Surface` has parameters for paint colour, edge wear and dirt. Devices expose them as *Paint Color*, *Wear Amount* and *Grime Amount*.
 * A device with a screen binds it to the real state through `SetScreen`. Replace the meshes and keep the logic by changing the mesh of the device.

@@ -79,7 +79,7 @@ hide:
 
 ## Get Voltweave
 
-Links to the store page, the trailer and the demo download are added here when they are published. Until then this site only documents the product: see [Get Voltweave](resources.md).
+The plugin is on [Fab](https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145). Watch the [official trailer](https://youtu.be/0jVh7yb34Qw). The free demo (a Windows build and a project that uses your Fab plugin) is described in the [Playable demo guide](demo.md); links to the demo files are listed on [Get Voltweave](resources.md) when they are hosted.
 
 !!! note "Created with AI"
     Voltweave was developed with the help of generative AI tools (code, documentation and the content generation scripts) and is covered by automated tests and verification steps. Please report anything that does not behave as documented through the [support channel](support.md).

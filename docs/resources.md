@@ -1,6 +1,6 @@
 # Get Voltweave
 
-Where the plugin, the demo and the media can be found.
+Where the plugin, the trailer and the demo can be found.
 
 ## The plugin on Fab
 
@@ -9,26 +9,30 @@ Where the plugin, the demo and the media can be found.
 !!! info "Which version does the page deliver?"
     This documentation describes Voltweave **2.0.0**. The version that Fab delivers is the one shown on the Fab page. If you are not sure which version you have, open the plugin's `Voltweave.uplugin`: *VersionName* is the version.
 
-## Not hosted yet
-
-The release trailer and the downloads of the 2.0 demo are not hosted yet. **They are text, not links, on purpose**: this site never points to a page or file that does not exist. Each row becomes a link when its page or file is live.
+## Trailer and demo
 
 <div class="vwv-pending" markdown>
 
-| Area | What will be here | Status |
+| Area | What it is | Where |
 |---|---|---|
-| **Trailer** | The release trailer of Voltweave 2.0 | Not hosted yet |
-| **Playable demo** | `VoltweaveShowcase_2.0.0_Win64.zip` (packaged Windows build, about 378 MB) | Not hosted yet |
-| **Demo project** | `VoltweaveShowcaseDemo_2.0.0_UE5.8_Project.zip` (a UE 5.8 project, about 18 MB) | Not hosted yet |
+| **Trailer** | The official release trailer of Voltweave 2.0 | **[Watch on YouTube](https://youtu.be/0jVh7yb34Qw)** |
+| **Playable demo** | `VoltweaveShowcase_2.0.0_Win64.zip` (packaged Windows build, about 378 MB), free | Not linked yet: the download is not hosted yet |
+| **Demo project** | `VoltweaveShowcaseDemo_2.0.0_UE5.8_Project.zip` (a UE 5.8 project, under 1 MB), free | Not linked yet: the download is not hosted yet |
 
 </div>
+
+A file that is not hosted yet is text, not a link, on purpose: this site never points to a page or file that does not exist. A row becomes a link when its file is live.
+
+!!! warning "The demo project does not contain Voltweave"
+    The free demo project holds only the showcase game and its map. To open it you need the Voltweave plugin (2.0.x) that you bought on Fab. See [Open the demo project](demo.md#open-the-demo-project).
 
 ## What exists today
 
 * The plugin's [Fab listing](https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145).
 * This documentation site, the public pages of which you are reading.
 * The support channel: the public issue tracker of the documentation repository. See [Support](support.md).
-* The [Playable demo guide](demo.md), which describes the demo content.
+* The [official trailer](https://youtu.be/0jVh7yb34Qw) on YouTube.
+* The [Playable demo guide](demo.md), which describes the demo content and how to open the demo project.
 
 ## Supported setup
 

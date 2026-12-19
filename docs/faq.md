@@ -70,7 +70,7 @@ No. The 13 devices are normal Actors built from public components, and the art i
 See [Known limitations](known-limitations.md). The main points: Windows 64-bit and Unreal Engine 5.8 only, a C++ project is required for packaging, and cable capacity (amperage) is not simulated.
 
 **Is there a demo?**
-Yes. The [Playable demo guide](demo.md) describes the Showcase; the download links are listed on [Get Voltweave](resources.md) once the files are hosted.
+Yes, and it is free. The [Playable demo guide](demo.md) describes the Showcase and the [official trailer](https://youtu.be/0jVh7yb34Qw) shows it. The demo project does not contain the plugin: it uses the Voltweave plugin from Fab (see [Open the demo project](demo.md#open-the-demo-project)). The download links are listed on [Get Voltweave](resources.md) once the files are hosted.
 
 **Where do I find the Fab page?**
-The product page is linked on [Get Voltweave](resources.md): [Voltweave - Modular Power Grid System on Fab](https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145). The trailer and the demo downloads are listed there too and become links when they are hosted.
+The product page is linked on [Get Voltweave](resources.md): [Voltweave - Modular Power Grid System on Fab](https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145). The trailer is linked there too; the demo downloads become links when they are hosted.
