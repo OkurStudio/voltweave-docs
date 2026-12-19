@@ -27,7 +27,7 @@ One plugin folder, `Voltweave`, with three modules and its content:
 | `Resources/Anchors` | One JSON file per mesh with the positions of sockets, interaction points and moving parts. See [Custom meshes](../customization/custom-meshes.md). |
 | `Docs` | The plugin's own copy of the documents. This site is the newest version. |
 
-Optional, separate from the plugin: the free **playable demo** (a Windows build and a project), described in the [Playable demo guide](../demo.md). The demo project does not contain the plugin; it uses the one you install here.
+Optional, separate from the plugin: the free **playable demo** (a Windows build and a project), described in the [Playable demo guide](../demo.md). The Windows demo is standalone. The demo project does not contain the plugin and requires the one you install here.
 
 ## Install the plugin
 

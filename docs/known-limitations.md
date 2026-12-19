@@ -59,4 +59,4 @@ Multiplayer behaviour was checked with **automated scenarios**: a dedicated serv
 
 * The code in this documentation was compiled against the plugin headers, and the Blueprint graphs were built and compiled in the Unreal Editor 5.8.
 * The Blueprint screenshots show the editor as it was when the documentation was made.
-* The Fab listing is linked from [Get Voltweave](resources.md). The trailer is linked there; the demo downloads are linked once they are hosted. The demo project needs the Voltweave plugin from Fab: it is not inside the project zip.
+* The Fab listing is linked from [Get Voltweave](resources.md). The trailer and the demo downloads are linked there. The demo project needs the Voltweave plugin from Fab: it is not inside the project zip. The Windows demo needs nothing else.

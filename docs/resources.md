@@ -9,22 +9,19 @@ Where the plugin, the trailer and the demo can be found.
 !!! info "Which version does the page deliver?"
     This documentation describes Voltweave **2.0.0**. The version that Fab delivers is the one shown on the Fab page. If you are not sure which version you have, open the plugin's `Voltweave.uplugin`: *VersionName* is the version.
 
-## Trailer and demo
+## Trailer and free demo
 
-<div class="vwv-pending" markdown>
-
-| Area | What it is | Where |
+| Area | What it is | Download or link |
 |---|---|---|
 | **Trailer** | The official release trailer of Voltweave 2.0 | **[Watch on YouTube](https://youtu.be/0jVh7yb34Qw)** |
-| **Playable demo** | `VoltweaveShowcase_2.0.0_Win64.zip` (packaged Windows build, about 378 MB), free | Not linked yet: the download is not hosted yet |
-| **Demo project** | `VoltweaveShowcaseDemo_2.0.0_UE5.8_Project.zip` (a UE 5.8 project, under 1 MB), free | Not linked yet: the download is not hosted yet |
+| **Playable demo (Windows)** | `VoltweaveShowcase_2.0.0_Win64.zip`, a packaged game, 377,764,361 bytes (about 360 MiB). **Free and standalone**: it needs neither Unreal Engine nor the Voltweave plugin. | **[Download from Google Drive](https://drive.google.com/file/d/1iwvdYXilPqLP3FGbXUt3eZOXDHBUnMrt/view?usp=sharing)** |
+| **Demo project (UE 5.8)** | `VoltweaveShowcaseDemo_2.0.0_UE5.8_Project.zip`, 70,022 bytes. Free, but **requires the Voltweave plugin you bought on Fab**: the project does not contain the plugin. | **[Download from Google Drive](https://drive.google.com/file/d/1K-_FyTvHPDUar2qfor3jI9-isW3uTnGt/view?usp=sharing)** |
 
-</div>
+The two demo downloads are hosted on Google Drive. The size above is the exact size of the file, so you can check the download.
 
-A file that is not hosted yet is text, not a link, on purpose: this site never points to a page or file that does not exist. A row becomes a link when its file is live.
-
-!!! warning "The demo project does not contain Voltweave"
-    The free demo project holds only the showcase game and its map. To open it you need the Voltweave plugin (2.0.x) that you bought on Fab. See [Open the demo project](demo.md#open-the-demo-project).
+!!! warning "Two different demos"
+    * The **Windows demo** is a finished game. Unzip it and play. It does not need anything else.
+    * The **demo project** is for developers. It holds only the showcase game and its map, and it **needs the Voltweave plugin (2.0.x) from Fab** to open. See [Open the demo project](demo.md#open-the-demo-project).
 
 ## What exists today
 

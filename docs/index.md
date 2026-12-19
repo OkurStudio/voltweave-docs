@@ -79,7 +79,7 @@ hide:
 
 ## Get Voltweave
 
-The plugin is on [Fab](https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145). Watch the [official trailer](https://youtu.be/0jVh7yb34Qw). The free demo (a Windows build and a project that uses your Fab plugin) is described in the [Playable demo guide](demo.md); links to the demo files are listed on [Get Voltweave](resources.md) when they are hosted.
+The plugin is on [Fab](https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145). Watch the [official trailer](https://youtu.be/0jVh7yb34Qw). The free demo is a [standalone Windows build](https://drive.google.com/file/d/1iwvdYXilPqLP3FGbXUt3eZOXDHBUnMrt/view?usp=sharing) (no plugin needed) and a [UE 5.8 demo project](https://drive.google.com/file/d/1K-_FyTvHPDUar2qfor3jI9-isW3uTnGt/view?usp=sharing) that requires the Voltweave plugin from Fab. Both are described in the [Playable demo guide](demo.md).
 
 !!! note "Created with AI"
     Voltweave was developed with the help of generative AI tools (code, documentation and the content generation scripts) and is covered by automated tests and verification steps. Please report anything that does not behave as documented through the [support channel](support.md).
