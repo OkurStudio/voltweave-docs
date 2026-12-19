@@ -33,7 +33,7 @@ Voltweave 2.0 is **backward compatible**. The core module (`Voltweave`), its pub
 | 0.2.0 | 2.0.0 |
 |---|---|
 | Wiring only in the editor, by cable Actors, *Initial Connections* or `Connect To` | The same, plus players can wire at runtime with the wiring component and sockets |
-| A demo plugin with a six-bay hall (the *Voltweave Demo* plugin) | The playable [Showcase](demo.md) as a separate download; the six-bay hall is kept as [documentation](demo-hall.md) |
+| A demo plugin with a six-bay hall (the *Voltweave Demo* plugin) | Not distributed any more. The playable [Showcase](demo.md) (a demo project and a packaged build) replaces it. The hall is described in the [archived 0.2.0 documentation](archive.md) |
 | No built-in save integration | A save subsystem with versioned save data (`UVWVSaveSubsystem`). See [Save and load](systems/save-load.md) |
 | 33 automated tests | 59 automated tests in development (they are not part of the package) |
 | 9 Blueprint Actors | The same 9, plus 13 device classes |

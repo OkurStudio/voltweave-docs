@@ -17,4 +17,3 @@
 * Bind **On Network State Changed** of the [grid subsystem](../api/grid-subsystem.md) to show a "power lost" message when the network enters `Blackout`, and a "power restored" message when it leaves it.
 * Show the remaining time to the player with the battery's **Get Seconds Until Empty**.
 
-The same idea is bay 5 of the [demo hall](../demo.md).

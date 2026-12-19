@@ -96,4 +96,4 @@ More in [Known limitations](known-limitations.md).
 
 ## The older demo hall
 
-The first demo, a six-bay hall for the core components, is described in [The six-bay demo hall](demo-hall.md).
+The six-bay hall of the 0.2.0 line is not part of Voltweave 2.0.0 and is not distributed any more. Its description stays in the [archived 0.2.0 documentation](archive.md).

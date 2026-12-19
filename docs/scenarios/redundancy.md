@@ -1,6 +1,6 @@
 # Redundancy
 
-**Goal:** two generators and two switches feed a shared bus, and you want to see what survives when something fails. This is bay 6 of the [demo hall](../demo.md).
+**Goal:** two generators and two switches feed a shared bus, and you want to see what survives when something fails.
 
 ## The setup
 

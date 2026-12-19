@@ -1,6 +1,6 @@
 # Documentation 2.0: change report
 
-Branch `docs/2.0` of this repository (nothing is committed to `main`, nothing is pushed, the live site is unchanged).
+Branch `docs/2.0` of this repository. Status: see section 11 (final edits, publication).
 Prepared against Voltweave **2.0.0** for **Unreal Engine 5.8 / Windows 64-bit**.
 
 ## 1. Summary
@@ -13,7 +13,7 @@ The site was rewritten around the real 2.0.0 code. Every API name was compared w
 | Modules documented | `Voltweave` | `Voltweave`, `VoltweaveGameplay`, `VoltweaveEditor` |
 | Generated API reference | 1 page | 2 pages (core 63 + gameplay), index page `api/reference.md` |
 | Compiled C++ example files | 12 | 28 (14 classes), 0 errors, 0 warnings |
-| Blueprint graph screenshots | 0 | 4 real editor captures plus editor panels |
+| Blueprint graph screenshots | 0 | 5 real editor captures (door, wiring controller, generator timer, save/load, `E` interaction) plus editor panels |
 | Brand | default Material theme | Voltweave palette, self-hosted Roboto, current mark and store images |
 
 ## 2. Where the 30 requested topics live
@@ -59,7 +59,7 @@ Plus six tutorials (`tutorials/`), progressing from one generator and one lamp t
 
 **Rewritten or extended:** `index`, `getting-started/installation`, `multiplayer`, `faq`, `troubleshooting`, `release-notes`, `guides/cpp`, `api/index`, `api/types`, `api/reference` (now an index to the two generated pages).
 
-**Moved:** the old six-bay demo page is now `demo-hall.md` (with a note that it belongs to the 0.2.0 line).
+**Removed later (final edits):** the six-bay demo page `demo-hall.md`. That demo plugin is not redistributed; its description lives in the 0.2.0 archive.
 
 **Unchanged and still valid** (the core module is identical to 0.2.0-rc.3): `concepts/{how-it-works,sharing-power,protection,time-and-authority,limitations}`, `components/*`, `scenarios/*`, `guides/{blueprint,wiring}`, `getting-started/first-network`, `api/{blueprint-library,grid-subsystem,events,console}`, `support`, `legal`.
 
@@ -107,18 +107,15 @@ Plus six tutorials (`tutorials/`), progressing from one generator and one lamp t
 
 ## 8. Known gaps and honest limits
 
-1. **No screenshot of the `E` use graph.** The captured wiring controller graph does not contain the interaction nodes. Tutorial 3 and the faults page show the chain as a labelled diagram (Mermaid) instead of an editor capture. A real capture needs one more editor session; it is the only Blueprint graph without one.
-2. Not captured: the Plugins window, Project Settings, Map Check and the Voltweave Debugger tab (their text descriptions are unchanged from the earlier, verified pages).
-3. **Multiplayer was verified only by automated scenarios.** No manual two-person session was played. This is stated on the multiplayer, tutorial and limitations pages.
-4. **Blueprint-only projects:** a packaged Blueprint-only test project could not load the module. How the Fab launcher copy behaves is unconfirmed. Stated, not hidden, on installation, FAQ and limitations.
-5. The six-bay `Voltweave Demo` plugin of the 0.2.0 line is not in the 2.0.0 release folders; the old page says so. If it should still be shipped, say so and the migration and installation text can be adjusted.
-6. Supported: **UE 5.8, Windows 64-bit only.** Other versions and platforms are untested.
+1. Not captured: the Plugins window, Project Settings, Map Check and the Voltweave Debugger tab (their text descriptions are unchanged from the earlier, verified pages).
+2. **Multiplayer was verified only by automated scenarios.** No manual two-person session was played. This is stated on the multiplayer, tutorial and limitations pages.
+3. **The real Epic Games launcher / Fab installation was not tested** (nothing is downloaded or bought from Fab). Blueprint-only packaging was tested with a project-local copy and with a simulated engine install (see section 11). The pages say so.
+4. The trailer, the playable demo build and the demo project are **not hosted** yet; the site names them as text only, without links.
+5. Supported: **UE 5.8, Windows 64-bit only.** Other versions and platforms are untested.
 
-## 9. Product follow-ups found while verifying (not changed, as instructed)
+## 9. Product follow-ups found while verifying
 
-1. **Unity build collision in the Showcase plugin.** `VWVShowcaseFilmBot.cpp` (commit e326283) and `VWVShowcaseQA.cpp` both define the anonymous-namespace constants `PawnRadius`, `PawnHalfHeight` and `StandZ`. Building the full editor target fails with C2086/C2374 because UnrealBuildTool merges the files into one unity file (it ignored `-DisableUnity` and `-NoUnity` here). Recommended fix: rename the constants or add `#undef`/unique names. Workaround used for this phase: build only `-Module=VoltweaveTests`.
-2. **Plugin-shipped `Docs/` should be synced with this site** before the Fab upload: the node name "Get Voltweave Save Subsystem", the stale "33 tests", the "two runtime modules" wording and the `PickUpWire` name differ from the code.
-3. The plugin docs repeat several statements that this site now words more carefully (Fab launcher behaviour, multiplayer verification).
+Resolved in the final edits (section 11): the Showcase unity-build collision, the plugin-shipped `Docs/` sync and the Blueprint-only question.
 
 ## 10. How to preview
 
@@ -132,3 +129,15 @@ Open `http://127.0.0.1:8765/voltweave-docs/`. A static copy is in `site/` (ignor
 ## 11. Publishing (not done)
 
 The live site deploys through GitHub Actions on a push to `main`. Nothing was pushed. After approval the steps are: review `docs/2.0`, merge it into `main`, push; the workflow builds and publishes. The old pages stay reachable in the git history.
+
+## 11. Final edits before publication
+
+| # | Request | Result |
+|---|---|---|
+| 1 | Unity-build collision (FilmBot / QA) | The anonymous-namespace constants were renamed per file (`FilmPawnRadius`..., `QAPawnRadius`...). No behaviour change. Verified: a forced unity build (`-DisableAdaptiveUnity -ForceUnity`, FilmBot and QA in one unity file) and the normal adaptive editor build both end in `Result: Succeeded`. |
+| 2 | Blueprint-only compatibility | Root cause found in the UE 5.8 source: a plugin in the project's `Plugins` folder counts as *enabled by default*, so UAT did not treat the Blueprint-only project as a code project and the module never reached the packaged game. Fix: `"EnabledByDefault": false` in `Voltweave.uplugin` (descriptor only, no mechanics). Verified in clean Blueprint-only projects (`Tools/Release/Test-BlueprintOnlyPackage.ps1`): before the fix the packaged game fails with "module could not be found"; with the fix the modules are compiled and the packaged game mounts the plugin without errors; a plugin installed into the engine from a `BuildPlugin` build also works; a C++ project is unaffected. **Not testable here:** the real Epic launcher / Fab delivery. Stated on the site and in the plugin README. |
+| 3 | Plugin-shipped docs in sync | `Plugins/Voltweave/Docs` is now an exported copy of the 75 site pages (`tools/export_plugin_docs.py`, checked by `tools/check_export.py`, 0 findings); the old 17 files with stale names are gone. README and CHANGELOG were adjusted. |
+| 4 | Real `E` graph screenshot | `docs/assets/img/blueprints/use-interactable.png`, captured in the UE 5.8 editor from a compiled Blueprint; replaces the Mermaid diagrams on the player wiring tutorial and the faults page. |
+| 5 | Old 0.2.0 docs reachable | Built from commit `1548caf` into `/voltweave-docs/0.2/` by the deploy workflow (`tools/build_archive.py`), with a banner and `noindex`. Listed on `docs/archive.md`. |
+| 6 | Six-bay demo not redistributed | `demo-hall.md` removed; mentions reworded; the migration page says it is not distributed any more. |
+| 7 | Real Fab link | `https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145` (found by a public search, not logged in) on the resources page, home page, FAQ, installation and limitations. Trailer, demo build and demo project stay text-only. |

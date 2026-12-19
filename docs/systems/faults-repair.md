@@ -77,16 +77,12 @@ A **Voltweave Interactor** (`UVWVInteractorComponent`) on the PlayerController f
 
 ### Use things
 
-```mermaid
-flowchart LR
-    A["E (Pressed)"] --> B["Get Player Viewpoint<br/>Location, Rotation"]
-    B --> C["Get Forward Vector<br/>(Rotation)"]
-    B --> D["Find Interactable<br/>Origin = Location<br/>Direction = Forward Vector"]
-    C --> D
-    D --> E["Interact<br/>Interactable = result"]
-```
+<figure markdown class="vwv-graph">
+  ![Blueprint graph: E Pressed runs Interact; Find Interactable gets the view point location as Origin and the forward vector of its rotation as Direction, and its Return Value is the Interactable of Interact](../assets/img/blueprints/use-interactable.png)
+  <figcaption>The use input, built and compiled in the Unreal Editor 5.8: both functions belong to the Voltweave Interactor component of the PlayerController. Find Interactable also drives your prompt: call Get Prompt Text on its result in Event Tick and show it in your HUD.</figcaption>
+</figure>
 
-The same kind of chain as the wiring graph in [Runtime cable system](runtime-cables.md#blueprint), drawn as a diagram: the nodes sit on the PlayerController, **Find Interactable** and **Interact** are functions of the *Voltweave Interactor* component. The use input: E Pressed, Find Interactable with the view point as origin and direction, then Interact.
+The same kind of chain as the wiring graph in [Runtime cable system](runtime-cables.md#blueprint): the nodes sit on the PlayerController, **Find Interactable** and **Interact** are functions of the *Voltweave Interactor* component. E Pressed, Find Interactable with the view point as origin and direction, then Interact.
 
 A complete C++ version is in `AMyWiringController::UseAimedDevice` on the [Runtime cable system](runtime-cables.md#c) page.
 

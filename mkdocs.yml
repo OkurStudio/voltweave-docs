@@ -154,7 +154,6 @@ nav:
       - Gameplay reference: api/reference-gameplay.md
   - Demo:
       - Playable demo guide: demo.md
-      - The six-bay demo hall: demo-hall.md
   - Help:
       - Performance and optimization: performance.md
       - Troubleshooting: troubleshooting.md
@@ -163,5 +162,6 @@ nav:
       - Migration from 0.2.0 to 2.0.0: migration.md
       - Changelog: release-notes.md
       - Get Voltweave: resources.md
+      - Documentation versions: archive.md
       - Support: support.md
       - Legal: legal.md

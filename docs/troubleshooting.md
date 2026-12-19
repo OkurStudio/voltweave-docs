@@ -97,7 +97,7 @@ Click a message to select the component.
 | Symptom | Likely cause and fix |
 |---|---|
 | The editor asks to rebuild the plugin | The plugin is distributed as source. Accept, and install the *Game development with C++* workload of Visual Studio 2022 once. |
-| "Module could not be found" in a packaged game | A project without C++ source. Add a C++ class (*Tools > New C++ Class*) and package again, see [Known limitations](known-limitations.md). |
+| "Plugin 'Voltweave' failed to load because module 'Voltweave' could not be found" in a packaged game | The plugin is not enabled in the project (Edit > Plugins, or a `Voltweave` entry in the `.uproject`), so Unreal did not compile it into the game, or the copy is an older build whose descriptor lacks `"EnabledByDefault": false`. Enable the plugin, close the editor and package again. See [Blueprint-only projects](known-limitations.md#blueprint-only-projects). |
 | Unresolved externals in your C++ | Your `Build.cs` is missing `Voltweave` or `VoltweaveGameplay`. See [Installation](getting-started/installation.md). |
 | The plugin is missing in the Plugins window | The folder must be `Plugins/Voltweave` with the `.uplugin` inside. Engine version must be 5.8. |
 

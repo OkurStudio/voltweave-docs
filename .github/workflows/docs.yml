@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the archived 0.2.0 documentation is exported from a fixed commit
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -28,6 +30,8 @@ jobs:
         run: python tools/verify_docs.py
       - name: "Build (strict mode: broken links and anchors fail the build)"
         run: mkdocs build --strict
+      - name: Build the archived 0.2.0 documentation into site/0.2
+        run: python tools/build_archive.py 1548caf site/0.2 0.2
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

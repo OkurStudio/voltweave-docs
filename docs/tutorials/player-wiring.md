@@ -45,16 +45,17 @@ To bend the cable around a corner, add a second action (for example *Middle Mous
 
 The diesel generator starts switched off. A player starts it, refuels it and repairs it with the **Voltweave Interactor**.
 
-```mermaid
-flowchart LR
-    A["E (Pressed)"] --> B["Get Player Viewpoint<br/>Location, Rotation"]
-    B --> C["Get Forward Vector<br/>(Rotation)"]
-    B --> D["Find Interactable<br/>Origin = Location<br/>Direction = Forward Vector"]
-    C --> D
-    D --> E["Interact<br/>Interactable = result"]
-```
+<figure markdown class="vwv-graph">
+  ![Blueprint graph: E Pressed runs Interact; Find Interactable gets the view point location as Origin and the forward vector of its rotation as Direction, and its Return Value is the Interactable of Interact](../assets/img/blueprints/use-interactable.png)
+  <figcaption>The use input, built and compiled in the Unreal Editor 5.8: both functions belong to the Voltweave Interactor component of the PlayerController. Find Interactable also drives your prompt: call Get Prompt Text on its result in Event Tick and show it in your HUD.</figcaption>
+</figure>
 
-The same chain as the wiring graph above, drawn as a diagram: the nodes sit on the PlayerController, **Find Interactable** and **Interact** are functions of the *Voltweave Interactor* component. The use input. Find Interactable also drives your prompt: call Get Prompt Text on the result in Event Tick and show it in your HUD.
+The nodes, in the order of the graph:
+
+1. **E (Pressed)** starts the chain.
+2. **Get Player Viewpoint** gives `Location`; **Get Forward Vector** turns its `Rotation` into a direction.
+3. **Find Interactable** (target: the *Voltweave Interactor* component variable) takes them as `Origin` and `Direction` (defaults 300 cm and 8 degrees) and returns the interactable the player aims at.
+4. **Interact** (same target) uses it. The server checks reach and line of sight.
 
 Play, aim at the generator's START/STOP panel and press `E`. The generator runs. Aim at the red fuel cap and press `E` to add ten liters.
 

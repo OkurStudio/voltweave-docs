@@ -17,5 +17,5 @@ A consumer is `Off` (not requesting), `Unpowered` (requesting, receiving nothing
 * Sources share the load in proportion to their capacity.
 * Batteries only discharge when the sources cannot cover the demand, and only charge from surplus. A battery never charges and discharges at the same time.
 
-!!! example "See it in the demo"
-    Bay 4 of the [demo hall](../demo.md) offers 500 W for 600 W of demand: the critical lamp and the machine are served first and the two low-priority lamps brown out. See also the [priorities scenario](../scenarios/priorities-and-brownouts.md).
+!!! example "Try it"
+    The [priorities scenario](../scenarios/priorities-and-brownouts.md) offers 500 W for 600 W of demand: the critical lamp and the machine are served first and the two low-priority lamps brown out.

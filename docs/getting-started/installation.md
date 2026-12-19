@@ -12,7 +12,7 @@
 !!! info "Do I need Visual Studio?"
     **Using Voltweave in the editor** (Blueprints, Play In Editor): if your copy of the plugin contains compiled Editor binaries, you do not need a compiler. If Unreal asks to rebuild the plugin modules when you open the project, which is what happens with the source package, you need Visual Studio 2022 with the *Game development with C++* workload for that one-time build.
 
-    **Packaging a game:** in our tests a Blueprint-only project could not load Voltweave in the packaged game (the error was "module could not be found"), while the same project converted to a C++ project could. Plan on a C++ project (add any C++ class once with *Tools > New C++ Class*) and a C++ toolchain for packaging. We have not confirmed whether a copy installed through the Fab launcher behaves differently. This page will say so when we know.
+    **Packaging a game** works from a **Blueprint-only project**: you do not have to add a C++ class. Voltweave is a code plugin, so Unreal compiles its modules into the packaged game, and that needs the C++ toolchain (Visual Studio 2022 or its Build Tools with the *Game development with C++* workload and a Windows SDK). Tested with Voltweave 2.0.0 and Unreal Engine 5.8.4 on Windows 11 with the Visual Studio 2022 Build Tools: a clean Blueprint-only project with the plugin copied into `Plugins`, and the same project with the plugin installed into the engine's `Plugins/Marketplace` folder from a `BuildPlugin` build. Both packaged games loaded the plugin. **Not tested:** the real Epic Games launcher and Fab installation; nothing was bought or downloaded from Fab. See [Known limitations](../known-limitations.md#blueprint-only-projects).
 
 ## What is in the package
 
@@ -27,14 +27,14 @@ One plugin folder, `Voltweave`, with three modules and its content:
 | `Resources/Anchors` | One JSON file per mesh with the positions of sockets, interaction points and moving parts. See [Custom meshes](../customization/custom-meshes.md). |
 | `Docs` | The plugin's own copy of the documents. This site is the newest version. |
 
-Optional, separate from the plugin: the **playable demo** (a Windows build and a project), described in the [Playable demo guide](../demo.md). The older six-bay demo plugin is described under [The six-bay demo hall](../demo-hall.md).
+Optional, separate from the plugin: the **playable demo** (a Windows build and a project), described in the [Playable demo guide](../demo.md).
 
 ## Install the plugin
 
-1. **From the Fab library** (when the listing is published, see [Get Voltweave](../resources.md)): install the plugin to your engine or add it to your project from the Fab library in the Epic Games Launcher.
+1. **From the Fab library** (the product page is linked on [Get Voltweave](../resources.md)): install the plugin to your engine or add it to your project from the Fab library in the Epic Games Launcher.
    **From a zip file** (source package): copy the `Voltweave` folder into your project's `Plugins` folder. Create the folder if it does not exist.
-2. Open the project. With a source package Unreal asks to rebuild the plugin modules; accept. If your copy already contains compiled Editor binaries, no rebuild is requested.
-3. Check that the plugin is enabled under **Edit > Plugins**, category *Gameplay*, entry *Voltweave*. Restart the editor if Unreal asks you to.
+2. Open the project and enable the plugin under **Edit > Plugins**, category *Gameplay*, entry *Voltweave*. The plugin is **not enabled by default**: it must be switched on here (or by a `Voltweave` entry in the `.uproject`), and it must be switched on before you package.
+3. Restart the editor. With a source package Unreal asks to rebuild the plugin modules; accept. If your copy already contains compiled Editor binaries, no rebuild is requested.
 4. In the Content Browser open **Settings** and enable **Show Plugin Content**. You now see the `Voltweave Content` folder.
 
 ## Check that it works

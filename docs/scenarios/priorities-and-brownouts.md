@@ -1,6 +1,6 @@
 # Priorities and brownouts
 
-**Goal:** decide who keeps power when there is not enough. This is bay 4 of the [demo hall](../demo.md).
+**Goal:** decide who keeps power when there is not enough.
 
 ## The setup
 

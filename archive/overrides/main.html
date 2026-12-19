@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  <meta name="robots" content="noindex">
+  {{ super() }}
+{% endblock %}
+
+{% block announce %}
+  <strong>Archived documentation.</strong>
+  This is the Voltweave 0.2.0 documentation. It is kept for reference and is no longer updated.
+  <a href="https://okurstudio.github.io/voltweave-docs/"><strong>Open the current Voltweave 2.0 documentation</strong></a>.
+{% endblock %}

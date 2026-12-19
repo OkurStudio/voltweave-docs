@@ -20,6 +20,7 @@ hide:
 [Quick start :material-arrow-right:](getting-started/quick-start.md){ .md-button .md-button--primary }
 [What is in Voltweave](introduction.md){ .md-button }
 [Playable demo guide](demo.md){ .md-button }
+[Voltweave on Fab](https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145){ .md-button }
 
 !!! info "Version"
     This documentation describes Voltweave **2.0.0** for Unreal Engine **5.8** on Windows 64-bit. Nothing else is supported in this release: see [Known limitations](known-limitations.md).

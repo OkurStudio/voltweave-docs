@@ -6,13 +6,24 @@ What Voltweave 2.0.0 does not do, and what is known to be imperfect. The list se
 
 | | Status |
 |---|---|
-| Unreal Engine | **5.8** (the plugin descriptor names 5.8.0, tested with 5.8.3) |
+| Unreal Engine | **5.8** (the plugin descriptor names 5.8.0; tested with 5.8.3 and 5.8.4) |
 | Platform | **Windows 64-bit** |
 | Other engine versions and platforms | Not tested and not supported |
-| Language | C++ plugin. Blueprints are fully supported, but see the next note |
+| Language | C++ plugin. Blueprints are fully supported; Blueprint-only projects can package, see [Blueprint-only projects](#blueprint-only-projects) |
 
-!!! warning "Blueprint-only projects"
-    The plugin is a C++ plugin, distributed as source and compiled when the project opens. A project without C++ source needs a C++ toolchain once. In a check with a packaged Blueprint-only test project the plugin module could not be loaded ("module could not be found"), while a C++ project worked. How a plugin installed through the Fab launcher behaves in a Blueprint-only project has **not** been confirmed. Until it is, use a project with a C++ module (it can be empty) when you package a game. See [Installation](getting-started/installation.md).
+## Blueprint-only projects
+
+!!! success "Packaging works without a C++ class, with a C++ toolchain"
+    Voltweave is a C++ plugin. A **Blueprint-only project can package a game with it**, and you do not have to convert the project: Unreal creates a temporary code target for the project and compiles the plugin's modules into the packaged game. That needs the C++ toolchain (Visual Studio 2022 or its Build Tools with the *Game development with C++* workload, and a Windows SDK). Enable the plugin first (see [Installation](getting-started/installation.md)).
+
+    Tested with Voltweave 2.0.0 and Unreal Engine 5.8.4 on Windows 11 with the Visual Studio 2022 Build Tools: a clean Blueprint-only project with the plugin copied into `Plugins`, and the same project with the plugin installed into the engine's `Plugins/Marketplace` folder from a `BuildPlugin` build. Both packaged games loaded the plugin. **Not tested:** the real Epic Games launcher and Fab installation; nothing was bought or downloaded from Fab.
+
+??? info "What was tested, what was found and why"
+    * **Finding.** With the descriptor of the first 2.0.0 build, a Blueprint-only project packaged without errors but the packaged game stopped at start with "Plugin 'Voltweave' failed to load because module 'Voltweave' could not be found". The cause is in Unreal's own rule (read in the engine source of 5.8): plugins that live in the project's `Plugins` folder count as *enabled by default*, so the packaging tool saw no difference to the default and did not treat the project as a code project. No game binaries were built.
+    * **Fix.** The descriptor now says `"EnabledByDefault": false`. The plugin differs from the default, Unreal treats the Blueprint-only project as a project that needs code, creates temporary targets (`Intermediate/Source`) and compiles the three modules into the game.
+    * **Results (Voltweave 2.0.0, Unreal Engine 5.8.4, Windows 64-bit).** Plugin in `Plugins`, descriptor without the setting: the packaged game fails as described. Plugin in `Plugins`, descriptor with the setting: packaging compiles the modules, the packaged game mounts the plugin and starts without errors. Plugin installed into the engine (`Engine/Plugins/Marketplace`, from a `BuildPlugin` build, the way a store delivery is built): packaging compiles the project target against the precompiled modules, the packaged game starts without errors. A C++ project: works as before.
+    * **Not tested.** The Epic Games launcher and Fab delivery themselves. The engine-install test above is a simulation. If the real delivery differs, the [issue tracker](support.md) is the place to say so.
+    * **The check is repeatable:** `Tools/Release/Test-BlueprintOnlyPackage.ps1` in the development repository creates the clean project, packages it and starts the packaged game.
 
 ## By design
 
@@ -48,4 +59,4 @@ Multiplayer behaviour was checked with **automated scenarios**: a dedicated serv
 
 * The code in this documentation was compiled against the plugin headers, and the Blueprint graphs were built and compiled in the Unreal Editor 5.8.
 * The Blueprint screenshots show the editor as it was when the documentation was made.
-* The Fab listing and the downloads of the demo are linked from [Get Voltweave](resources.md) once they exist.
+* The Fab listing is linked from [Get Voltweave](resources.md). The trailer and the demo downloads are linked there once they are hosted.

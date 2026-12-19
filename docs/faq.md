@@ -6,10 +6,10 @@
 You do not have to write C++; everything is available from Blueprints and the Details panel. Whether you need a compiler depends on what you do:
 
 * *Using Voltweave in the editor and Play In Editor:* if your copy contains compiled Editor binaries, no compiler is needed. If Unreal asks to rebuild the plugin modules when opening the project (this is what happens with the source package), you need Visual Studio 2022 with the *Game development with C++* workload once.
-* *Packaging a game:* in our tests a Blueprint-only project could not load Voltweave in the packaged game ("module could not be found"), and the same project converted to a C++ project could. Plan on a C++ project (add any C++ class with *Tools > New C++ Class*) and a C++ toolchain. We are still confirming whether a copy installed through the Fab launcher behaves differently.
+* *Packaging a game:* works from a Blueprint-only project, you do not have to add a C++ class. Unreal compiles the plugin into the packaged game, so the C++ toolchain (Visual Studio 2022 or Build Tools, *Game development with C++*) must be installed. Enable the plugin first. We tested a clean Blueprint-only project with a plugin copy in `Plugins` and with a simulated engine install; the real Fab launcher delivery has not been tested. Details: [Blueprint-only projects](known-limitations.md#blueprint-only-projects).
 
 **Which platforms and engine versions are supported?**
-Windows 64-bit and Unreal Engine 5.8 only (tested with 5.8.3). The code is plain C++ without platform specific parts, but other platforms and engine versions are neither built nor tested.
+Windows 64-bit and Unreal Engine 5.8 only (tested with 5.8.3; the packaging checks and the latest build ran on 5.8.4). The code is plain C++ without platform specific parts, but other platforms and engine versions are neither built nor tested.
 
 **Does it need Enhanced Input or change my input settings?**
 No. The plugin has no input of its own. The demos create their own mapping in code without touching your project's input settings, and the tutorials show how to call the wiring and interaction functions from your own input.
@@ -70,7 +70,7 @@ No. The 13 devices are normal Actors built from public components, and the art i
 See [Known limitations](known-limitations.md). The main points: Windows 64-bit and Unreal Engine 5.8 only, a C++ project is required for packaging, and cable capacity (amperage) is not simulated.
 
 **Is there a demo?**
-Yes. The [Playable demo guide](demo.md) describes the Showcase; the download links are listed on [Get Voltweave](resources.md) when the files are hosted.
+Yes. The [Playable demo guide](demo.md) describes the Showcase; the download links are listed on [Get Voltweave](resources.md) once the files are hosted.
 
 **Where do I find the Fab page?**
-[Get Voltweave](resources.md) lists the areas of the listing, the trailer and the demo. Links are added when the pages exist.
+The product page is linked on [Get Voltweave](resources.md): [Voltweave - Modular Power Grid System on Fab](https://www.fab.com/listings/11af6a8f-5761-485c-a41a-c9e152f08145). The trailer and the demo downloads are listed there too and become links when they are hosted.
