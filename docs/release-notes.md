@@ -32,7 +32,7 @@ Players can now wire the grid themselves. The 0.2.0 grid API, the solver, the Bl
 
 **Verification:** 59 automated tests in development; a dedicated server with two clients and a late joiner (19 of 19 checks, no mismatch); performance measured against 0.2.0 (the core solver shows no regression). See [Performance](performance.md) and [Known limitations](known-limitations.md).
 
-**Packaging:** the plugin descriptor now says `"EnabledByDefault": false`. With it, a Blueprint-only project can package a game that contains the plugin without adding a C++ class (see [Blueprint-only projects](known-limitations.md#blueprint-only-projects)). The plugin must be switched on in *Edit > Plugins* (or in the `.uproject`) after you add it.
+**Packaging:** the plugin descriptor now says `"EnabledByDefault": false`. With it, a Blueprint-only project can package a game that contains the plugin without adding a C++ class (see [Blueprint-only projects](known-limitations.md#blueprint-only-projects)). The plugin must be switched on in *Edit > Plugins* (or in the `.uproject`) after you add it. When you upgrade a project that never listed Voltweave in its `.uproject` (the plugin used to be on by default), tick it once; see the [migration guide](migration.md).
 
 **Other:** the plugin is no longer marked beta. The documentation was rewritten for 2.0: tutorials, system pages, a content guide and a migration guide. The plugin's `Docs` folder is an offline copy exported from this site. The documentation of 0.2.0 stays online as an [archive](archive.md). The six-bay demo plugin is no longer distributed.
 

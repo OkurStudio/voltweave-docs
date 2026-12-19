@@ -15,14 +15,16 @@ Voltweave 2.0 is **backward compatible**. The core module (`Voltweave`), its pub
 2. **Close the editor.**
 3. Replace the `Voltweave` folder in your project's `Plugins` folder with the 2.0.0 folder. Delete the old folder first, so no stale files stay.
 4. If your game module has a `Build.cs`, add `VoltweaveGameplay` next to `Voltweave` **only if** you want to use the new C++ classes. Existing code needs no change.
-5. Open the project. The plugin compiles once. A C++ toolchain is needed, as before.
-6. Play. Nothing in existing levels or Blueprints has to change.
-7. Use the new features by adding the new components, see the [tutorials](tutorials/index.md).
+5. Open the project and check **Edit > Plugins > Gameplay > Voltweave**: the box must be ticked. Version 2.0.0 is *not enabled by default* (this is what lets a Blueprint-only project package the plugin, see [Blueprint-only projects](known-limitations.md#blueprint-only-projects)). A project that never listed Voltweave in its `.uproject` because the plugin used to be on by default has the plugin switched off after the upgrade until you tick it. Restart the editor when asked.
+6. The plugin compiles once. A C++ toolchain is needed, as before.
+7. Play. Nothing in existing levels or Blueprints has to change.
+8. Use the new features by adding the new components, see the [tutorials](tutorials/index.md).
 
 ## What to check
 
 | Check | Why |
 |---|---|
+| The plugin is enabled in *Edit > Plugins* (or has an entry in the `.uproject`) | 2.0.0 is not enabled by default. Without it the plugin does not load and Voltweave Blueprint nodes show as unknown. |
 | The plugin descriptor lists three modules (`Voltweave`, `VoltweaveGameplay`, `VoltweaveEditor`) | A packaged game needs the first two. Unreal handles this like any plugin module. |
 | A grid snapshot Actor appears in the World Outliner of play sessions | It is spawned once per world on the server when the gameplay module is loaded. It costs nothing while the grid is steady. |
 | The old `Voltweave Cable` Actor still works | It is untouched. Runtime wires are a separate Actor (`Voltweave Wire`). |
